@@ -1,0 +1,51 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { IncidentDetailView } from "@/components/ui/IncidentDetailView";
+import { DICT } from "@/i18n/dict";
+import {
+  DEFAULT_LOCALE,
+  SUPPORTED_LOCALES,
+  type SupportedLocale,
+} from "@/i18n/locales";
+import { fetchBuildJSON, type IncidentDTO } from "@/lib/api";
+
+export async function getStaticPaths() {
+  const resp = await fetchBuildJSON<{ incidents: IncidentDTO[] }>("/api/v1/incidents?indexable=true&limit=60", { incidents: [] });
+  const items = resp.incidents || [];
+  const paths = [];
+  for (const inc of items) {
+    const fullResp = await fetchBuildJSON<{ incident?: IncidentDTO } | null>(`/api/v1/incidents/${inc.id}`, null);
+    const full = fullResp?.incident || inc;
+    for (const locale of SUPPORTED_LOCALES) {
+      paths.push({
+        params: {
+          locale: locale === DEFAULT_LOCALE ? undefined : locale,
+          service: inc.service_slug,
+          id: String(inc.id),
+        },
+        props: {
+          locale,
+          incident: full,
+        },
+      });
+    }
+  }
+  return paths;
+}
+
+const { locale, incident } = Astro.props as { locale: SupportedLocale; incident: IncidentDTO };
+const t = DICT[locale];
+const title = `${incident.service_name || incident.service_slug}: ${incident.title} — ${t.brand}`;
+const desc = incident.summary || `${incident.service_name || incident.service_slug} incident on ${incident.started_at.slice(0, 10)}.`;
+---
+
+<BaseLayout
+  title={title}
+  description={desc}
+  locale={locale}
+  strippedPath={`/incident/${incident.service_slug}/${incident.id}/`}
+  activeNav="overview"
+  activeServiceSlug={incident.service_slug}
+>
+  <IncidentDetailView client:load locale={locale} initialIncident={incident} />
+</BaseLayout>

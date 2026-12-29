@@ -1,0 +1,322 @@
+# StatusTape Serial Staggered Collector Configuration (26 verified public sources)
+# All 26 sources run strictly serially (SCHEDULER_MAX_CONCURRENCY=1).
+# Empirically verified from Beijing ECS (cn-beijing) over IPv4:
+#   - 23/26 sources succeed directly (relay_mode: direct) in 0.48s-1.43s.
+#   - 3/26 sources (gcp-gemini, cursor, xai) time out from CN ECS and use relay_mode: cf_worker
+#     (automatically falling back to direct in local dev when CF_RELAY_URL is unset).
+
+services:
+  # --- Category: ai ---
+  - slug: openai
+    name: OpenAI
+    category: ai
+    connector_type: statuspage_v2
+    endpoint_url: https://status.openai.com/api/v2/summary.json
+    incidents_url: https://status.openai.com/api/v2/incidents.json
+    official_url: https://status.openai.com/
+    relay_mode: direct
+    interval_seconds: 180
+    stagger_seconds: 3
+    enabled: true
+
+  - slug: anthropic
+    name: Anthropic (Claude)
+    category: ai
+    connector_type: statuspage_v2
+    endpoint_url: https://status.claude.com/api/v2/summary.json
+    incidents_url: https://status.claude.com/api/v2/incidents.json
+    official_url: https://status.claude.com/
+    relay_mode: direct
+    interval_seconds: 180
+    stagger_seconds: 8
+    enabled: true
+
+  - slug: gcp-gemini
+    name: Google Cloud & Gemini
+    category: ai
+    connector_type: gcp_incidents
+    endpoint_url: https://status.cloud.google.com/incidents.json
+    official_url: https://status.cloud.google.com/
+    relay_mode: cf_worker
+    interval_seconds: 240
+    stagger_seconds: 13
+    enabled: true
+
+  # shortcut: status.x.ai/api/compat/* carries Sunset 2027-01-31, migrate to xai_status or new Cursor endpoint before then
+  - slug: cursor
+    name: Cursor
+    category: ai
+    connector_type: statuspage_v2
+    endpoint_url: https://status.x.ai/api/compat/summary.json
+    incidents_url: https://status.x.ai/api/compat/incidents.json
+    official_url: https://status.cursor.com/
+    relay_mode: cf_worker
+    interval_seconds: 180
+    stagger_seconds: 18
+    enabled: true
+
+  - slug: xai
+    name: xAI (Grok)
+    category: ai
+    connector_type: xai_status
+    endpoint_url: https://status.x.ai/api/status
+    incidents_url: https://status.x.ai/api/incidents
+    official_url: https://status.x.ai/
+    relay_mode: cf_worker
+    interval_seconds: 240
+    stagger_seconds: 23
+    enabled: true
+
+  - slug: perplexity
+    name: Perplexity
+    category: ai
+    connector_type: statuspage_v2
+    endpoint_url: https://status.perplexity.com/api/v2/summary.json
+    incidents_url: https://status.perplexity.com/api/v2/incidents.json
+    official_url: https://status.perplexity.com/
+    relay_mode: direct
+    interval_seconds: 240
+    stagger_seconds: 28
+    enabled: true
+
+  - slug: groq
+    name: Groq
+    category: ai
+    connector_type: statuspage_v2
+    endpoint_url: https://groqstatus.com/api/v2/summary.json
+    incidents_url: https://groqstatus.com/api/v2/incidents.json
+    official_url: https://groqstatus.com/
+    relay_mode: direct
+    interval_seconds: 240
+    stagger_seconds: 33
+    enabled: true
+
+  # --- Category: dev ---
+  - slug: github
+    name: GitHub
+    category: dev
+    connector_type: statuspage_v2
+    endpoint_url: https://www.githubstatus.com/api/v2/summary.json
+    incidents_url: https://www.githubstatus.com/api/v2/incidents.json
+    official_url: https://www.githubstatus.com/
+    relay_mode: direct
+    interval_seconds: 180
+    stagger_seconds: 38
+    enabled: true
+
+  - slug: cloudflare
+    name: Cloudflare
+    category: dev
+    connector_type: statuspage_v2
+    endpoint_url: https://www.cloudflarestatus.com/api/v2/summary.json
+    incidents_url: https://www.cloudflarestatus.com/api/v2/incidents.json
+    official_url: https://www.cloudflarestatus.com/
+    relay_mode: direct
+    interval_seconds: 240
+    stagger_seconds: 43
+    enabled: true
+
+  - slug: vercel
+    name: Vercel
+    category: dev
+    connector_type: statuspage_v2
+    endpoint_url: https://www.vercel-status.com/api/v2/summary.json
+    incidents_url: https://www.vercel-status.com/api/v2/incidents.json
+    official_url: https://www.vercel-status.com/
+    relay_mode: direct
+    interval_seconds: 240
+    stagger_seconds: 48
+    enabled: true
+
+  - slug: npm
+    name: npm
+    category: dev
+    connector_type: statuspage_v2
+    endpoint_url: https://status.npmjs.org/api/v2/summary.json
+    incidents_url: https://status.npmjs.org/api/v2/incidents.json
+    official_url: https://status.npmjs.org/
+    relay_mode: direct
+    interval_seconds: 300
+    stagger_seconds: 53
+    enabled: true
+
+  - slug: sentry
+    name: Sentry
+    category: dev
+    connector_type: statuspage_v2
+    endpoint_url: https://status.sentry.io/api/v2/summary.json
+    incidents_url: https://status.sentry.io/api/v2/incidents.json
+    official_url: https://status.sentry.io/
+    relay_mode: direct
+    interval_seconds: 300
+    stagger_seconds: 58
+    enabled: true
+
+  - slug: supabase
+    name: Supabase
+    category: dev
+    connector_type: statuspage_v2
+    endpoint_url: https://status.supabase.com/api/v2/summary.json
+    incidents_url: https://status.supabase.com/api/v2/incidents.json
+    official_url: https://status.supabase.com/
+    relay_mode: direct
+    interval_seconds: 240
+    stagger_seconds: 63
+    enabled: true
+
+  - slug: render
+    name: Render
+    category: dev
+    connector_type: statuspage_v2
+    endpoint_url: https://status.render.com/api/v2/summary.json
+    incidents_url: https://status.render.com/api/v2/incidents.json
+    official_url: https://status.render.com/
+    relay_mode: direct
+    interval_seconds: 300
+    stagger_seconds: 68
+    enabled: true
+
+  - slug: flyio
+    name: Fly.io
+    category: dev
+    connector_type: statuspage_v2
+    endpoint_url: https://status.flyio.net/api/v2/summary.json
+    incidents_url: https://status.flyio.net/api/v2/incidents.json
+    official_url: https://status.flyio.net/
+    relay_mode: direct
+    interval_seconds: 300
+    stagger_seconds: 73
+    enabled: true
+
+  - slug: upstash
+    name: Upstash
+    category: dev
+    connector_type: statuspage_v2
+    endpoint_url: https://status.upstash.com/api/v2/summary.json
+    incidents_url: https://status.upstash.com/api/v2/incidents.json
+    official_url: https://status.upstash.com/
+    relay_mode: direct
+    interval_seconds: 300
+    stagger_seconds: 78
+    enabled: true
+
+  - slug: linear
+    name: Linear
+    category: dev
+    connector_type: statuspage_v2
+    endpoint_url: https://linearstatus.com/api/v2/summary.json
+    incidents_url: https://linearstatus.com/api/v2/incidents.json
+    official_url: https://linearstatus.com/
+    relay_mode: direct
+    interval_seconds: 300
+    stagger_seconds: 83
+    enabled: true
+
+  - slug: jira
+    name: Atlassian Jira
+    category: dev
+    connector_type: statuspage_v2
+    endpoint_url: https://jira-software.status.atlassian.com/api/v2/summary.json
+    incidents_url: https://jira-software.status.atlassian.com/api/v2/incidents.json
+    official_url: https://jira-software.status.atlassian.com/
+    relay_mode: direct
+    interval_seconds: 300
+    stagger_seconds: 88
+    enabled: true
+
+  - slug: bitbucket
+    name: Atlassian Bitbucket
+    category: dev
+    connector_type: statuspage_v2
+    endpoint_url: https://bitbucket.status.atlassian.com/api/v2/summary.json
+    incidents_url: https://bitbucket.status.atlassian.com/api/v2/incidents.json
+    official_url: https://bitbucket.status.atlassian.com/
+    relay_mode: direct
+    interval_seconds: 300
+    stagger_seconds: 93
+    enabled: true
+
+  # --- Category: cloud ---
+  - slug: aws
+    name: Amazon Web Services
+    category: cloud
+    connector_type: aws_rss
+    endpoint_url: https://status.aws.amazon.com/rss/
+    official_url: https://health.aws.amazon.com/health/status
+    relay_mode: direct
+    interval_seconds: 600
+    stagger_seconds: 98
+    enabled: true
+
+  - slug: digitalocean
+    name: DigitalOcean
+    category: cloud
+    connector_type: statuspage_v2
+    endpoint_url: https://status.digitalocean.com/api/v2/summary.json
+    incidents_url: https://status.digitalocean.com/api/v2/incidents.json
+    official_url: https://status.digitalocean.com/
+    relay_mode: direct
+    interval_seconds: 300
+    stagger_seconds: 103
+    enabled: true
+
+  # --- Category: collab ---
+  - slug: stripe
+    name: Stripe
+    category: collab
+    connector_type: statuspage_v2
+    endpoint_url: https://www.stripestatus.com/api/v2/summary.json
+    incidents_url: https://www.stripestatus.com/api/v2/incidents.json
+    official_url: https://www.stripestatus.com/
+    relay_mode: direct
+    interval_seconds: 240
+    stagger_seconds: 108
+    enabled: true
+
+  - slug: twilio
+    name: Twilio
+    category: collab
+    connector_type: statuspage_v2
+    endpoint_url: https://status.twilio.com/api/v2/summary.json
+    incidents_url: https://status.twilio.com/api/v2/incidents.json
+    official_url: https://status.twilio.com/
+    relay_mode: direct
+    interval_seconds: 300
+    stagger_seconds: 113
+    enabled: true
+
+  - slug: figma
+    name: Figma
+    category: collab
+    connector_type: statuspage_v2
+    endpoint_url: https://status.figma.com/api/v2/summary.json
+    incidents_url: https://status.figma.com/api/v2/incidents.json
+    official_url: https://status.figma.com/
+    relay_mode: direct
+    interval_seconds: 300
+    stagger_seconds: 118
+    enabled: true
+
+  - slug: discord
+    name: Discord
+    category: collab
+    connector_type: statuspage_v2
+    endpoint_url: https://discordstatus.com/api/v2/summary.json
+    incidents_url: https://discordstatus.com/api/v2/incidents.json
+    official_url: https://discordstatus.com/
+    relay_mode: direct
+    interval_seconds: 240
+    stagger_seconds: 123
+    enabled: true
+
+  - slug: reddit
+    name: Reddit
+    category: collab
+    connector_type: statuspage_v2
+    endpoint_url: https://www.redditstatus.com/api/v2/summary.json
+    incidents_url: https://www.redditstatus.com/api/v2/incidents.json
+    official_url: https://www.redditstatus.com/
+    relay_mode: direct
+    interval_seconds: 300
+    stagger_seconds: 128
+    enabled: true

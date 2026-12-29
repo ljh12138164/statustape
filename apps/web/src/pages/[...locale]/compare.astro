@@ -1,0 +1,50 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { CompareWorkspace } from "@/components/ui/CompareWorkspace";
+import { DICT } from "@/i18n/dict";
+import {
+  ALL_SERVICE_SLUGS,
+  localeStaticPaths,
+  type SupportedLocale,
+} from "@/i18n/locales";
+import { fetchBuildJSON, type ServiceSummaryDTO } from "@/lib/api";
+import { SERVICE_META } from "@/lib/serviceMeta";
+
+export function getStaticPaths() {
+  return localeStaticPaths();
+}
+
+const { locale } = Astro.props as { locale: SupportedLocale };
+const t = DICT[locale];
+
+const fallbackServices: ServiceSummaryDTO[] = ALL_SERVICE_SLUGS.map((slug) => ({
+  slug,
+  name: SERVICE_META[slug].name,
+  category: SERVICE_META[slug].category,
+  official_url: SERVICE_META[slug].officialUrl,
+  overall_status: "unknown",
+  status_description: "",
+  active_incident_count: 0,
+  uptime_30d: 100,
+  uptime_90d: 100,
+  incidents_30d: 0,
+  incidents_90d: 0,
+  mttr_minutes_90d: 0,
+  recent_days_30: [],
+}));
+
+const resp = await fetchBuildJSON<{ services: ServiceSummaryDTO[] }>("/api/v1/services", { services: fallbackServices });
+const services = resp.services?.length ? resp.services : fallbackServices;
+---
+
+<BaseLayout
+  title={t.compare.title}
+  description={t.compare.desc}
+  locale={locale}
+  strippedPath="/compare/"
+  activeNav="compare"
+>
+  <h1 class="st-h1">{t.compare.h1}</h1>
+  <p class="st-sub">{t.compare.sub}</p>
+  <CompareWorkspace client:load locale={locale} services={services} />
+</BaseLayout>

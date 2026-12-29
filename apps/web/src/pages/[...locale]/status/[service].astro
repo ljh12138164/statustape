@@ -1,0 +1,107 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { ServiceDetailWorkspace } from "@/components/ui/ServiceDetailWorkspace";
+import { DICT } from "@/i18n/dict";
+import {
+  ALL_SERVICE_SLUGS,
+  DEFAULT_LOCALE,
+  localizePath,
+  SUPPORTED_LOCALES,
+  type ServiceSlug,
+  type SupportedLocale,
+} from "@/i18n/locales";
+import { fetchBuildJSON, type ServiceDetailDTO } from "@/lib/api";
+import { buildServiceSeo, SERVICE_META } from "@/lib/serviceMeta";
+
+export function getStaticPaths() {
+  const paths = [];
+  for (const locale of SUPPORTED_LOCALES) {
+    for (const service of ALL_SERVICE_SLUGS) {
+      paths.push({
+        params: {
+          locale: locale === DEFAULT_LOCALE ? undefined : locale,
+          service,
+        },
+        props: { locale, service },
+      });
+    }
+  }
+  return paths;
+}
+
+const { locale, service } = Astro.props as { locale: SupportedLocale; service: ServiceSlug };
+const t = DICT[locale];
+const meta = SERVICE_META[service];
+const seo = buildServiceSeo(service, locale);
+const siteOrigin = (Astro.site?.toString() || "https://status.ljhboard.cn").replace(/\/+$/, "");
+
+const fallbackDetail: ServiceDetailDTO = {
+  service: {
+    slug: meta.slug,
+    name: meta.name,
+    category: meta.category,
+    official_url: meta.officialUrl,
+    overall_status: "unknown",
+    status_description: "",
+    active_incident_count: 0,
+    uptime_30d: 100,
+    uptime_90d: 100,
+    incidents_30d: 0,
+    incidents_90d: 0,
+    mttr_minutes_90d: 0,
+  },
+  components: [],
+  daily_90d: [],
+  incidents: [],
+};
+
+const detail = await fetchBuildJSON<ServiceDetailDTO>(`/api/v1/services/${service}`, fallbackDetail);
+
+const breadcrumbLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: t.brand, item: `${siteOrigin}${localizePath("/", locale)}` },
+    { "@type": "ListItem", position: 2, name: meta.name, item: `${siteOrigin}${localizePath(`/status/${service}/`, locale)}` },
+  ],
+};
+
+const faqLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: [
+    { "@type": "Question", name: seo.faqQ1, acceptedAnswer: { "@type": "Answer", text: seo.faqA1 } },
+    { "@type": "Question", name: seo.faqQ2, acceptedAnswer: { "@type": "Answer", text: seo.faqA2 } },
+  ],
+};
+---
+
+<BaseLayout
+  title={seo.title}
+  description={seo.desc}
+  locale={locale}
+  strippedPath={`/status/${service}/`}
+  activeNav="overview"
+  activeServiceSlug={service}
+  jsonLd={[breadcrumbLd, faqLd]}
+>
+  <div style="margin-bottom:8px;">
+    <a href={localizePath("/", locale)} style="font-size:12.5px;color:var(--text-dim);">{t.detail.backOverview}</a>
+  </div>
+  <h1 class="st-h1">{seo.h1}</h1>
+  <p class="st-sub">{seo.desc}</p>
+
+  <ServiceDetailWorkspace client:load locale={locale} meta={meta} initialDetail={detail} />
+
+  <section class="st-card" style="margin-top:14px;">
+    <h2 class="st-section-title">FAQ</h2>
+    <details open style="margin-bottom:8px;">
+      <summary style="font-weight:600;cursor:pointer;">{seo.faqQ1}</summary>
+      <p style="margin:6px 0 0;color:var(--text-muted);font-size:13px;">{seo.faqA1}</p>
+    </details>
+    <details>
+      <summary style="font-weight:600;cursor:pointer;">{seo.faqQ2}</summary>
+      <p style="margin:6px 0 0;color:var(--text-muted);font-size:13px;">{seo.faqA2}</p>
+    </details>
+  </section>
+</BaseLayout>

@@ -1,0 +1,24 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { IncidentDetailView } from "@/components/ui/IncidentDetailView";
+import { DICT } from "@/i18n/dict";
+import { localeStaticPaths, type SupportedLocale } from "@/i18n/locales";
+
+export function getStaticPaths() {
+  return localeStaticPaths();
+}
+
+const { locale } = Astro.props as { locale: SupportedLocale };
+const t = DICT[locale];
+---
+
+<BaseLayout
+  title={`${t.incident.title} — ${t.brand}`}
+  description={t.home.desc}
+  locale={locale}
+  strippedPath="/incident/"
+  activeNav="overview"
+  noindex={true}
+>
+  <IncidentDetailView client:load locale={locale} />
+</BaseLayout>

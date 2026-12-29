@@ -1,0 +1,12 @@
+{
+  "name": "@statustape/api",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "go run ./cmd/statustape serve",
+    "collect": "go run ./cmd/statustape collect",
+    "build": "go build -o bin/ ./cmd/statustape",
+    "check": "go vet ./...",
+    "test": "go test ./..."
+  }
+}

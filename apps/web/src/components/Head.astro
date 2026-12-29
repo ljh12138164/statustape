@@ -1,0 +1,116 @@
+---
+import {
+  buildHreflangs,
+  feedHref,
+  LOCALE_CONFIGS,
+  LOCALE_COOKIE_NAME,
+  LOCALE_STORAGE_KEY,
+  localizePath,
+  SUPPORTED_LOCALES,
+  type SupportedLocale,
+} from "@/i18n/locales";
+
+interface Props {
+  title: string;
+  description: string;
+  locale: SupportedLocale;
+  strippedPath: string;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+}
+
+const { title, description, locale, strippedPath, noindex = false, jsonLd } = Astro.props;
+const siteOrigin = (Astro.site?.toString() || "https://status.ljhboard.cn").replace(/\/+$/, "");
+const canonical = `${siteOrigin}${localizePath(strippedPath, locale)}`;
+const hreflangs = buildHreflangs(siteOrigin, strippedPath);
+const ogLocale = LOCALE_CONFIGS[locale].ogLocale;
+const umamiId = import.meta.env.PUBLIC_UMAMI_WEBSITE_ID as string | undefined;
+
+const orgSchema = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "StatusTape",
+  url: siteOrigin,
+  sameAs: ["https://cloud.ljhboard.cn", "https://price.ljhboard.cn"],
+};
+
+const schemas = jsonLd
+  ? Array.isArray(jsonLd)
+    ? [orgSchema, ...jsonLd]
+    : [orgSchema, jsonLd]
+  : [orgSchema];
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content={description} />
+{noindex ? <meta name="robots" content="noindex, follow" /> : <meta name="robots" content="index, follow" />}
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="canonical" href={canonical} />
+{hreflangs.map((h) => <link rel="alternate" hreflang={h.hreflang} href={h.href} />)}
+<link rel="alternate" type="application/rss+xml" title="StatusTape RSS" href={feedHref("rss", locale)} />
+<link rel="alternate" type="application/atom+xml" title="StatusTape Atom" href={feedHref("atom", locale)} />
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="StatusTape" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:locale" content={ogLocale} />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+
+{schemas.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
+
+<script
+  is:inline
+  define:vars={{
+    locale,
+    supported: SUPPORTED_LOCALES,
+    storageKey: LOCALE_STORAGE_KEY,
+    cookieName: LOCALE_COOKIE_NAME,
+  }}
+>
+  (function () {
+    try {
+      var savedTheme = localStorage.getItem("statustape-theme") || "dark";
+      var dark =
+        savedTheme === "dark" ||
+        (savedTheme === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme-mode", savedTheme);
+    } catch (_) {}
+
+    try {
+      if (locale !== "en") return;
+      var ua = navigator.userAgent || "";
+      if (/bot|crawl|spider|slurp|bingpreview|facebookexternalhit|lighthouse|headless|yandex|baiduspider|gptbot|claudebot|perplexity/i.test(ua)) {
+        return;
+      }
+      var stored = localStorage.getItem(storageKey);
+      if (stored && supported.indexOf(stored) !== -1) {
+        if (stored !== "en" && !location.pathname.startsWith("/" + stored + "/")) {
+          location.replace("/" + stored + location.pathname + location.search + location.hash);
+        }
+        return;
+      }
+      if (document.cookie.indexOf(cookieName + "=") !== -1) return;
+      var langs = navigator.languages || [navigator.language || "en"];
+      for (var i = 0; i < langs.length; i++) {
+        var code = String(langs[i] || "").toLowerCase().slice(0, 2);
+        if (code !== "en" && supported.indexOf(code) !== -1) {
+          location.replace("/" + code + location.pathname + location.search + location.hash);
+          return;
+        }
+      }
+    } catch (_) {}
+  })();
+</script>
+
+{
+  umamiId && (
+    <script defer src="https://analytics.ljhboard.cn/script.js" data-website-id={umamiId} />
+  )
+}

@@ -1,0 +1,14 @@
+.env
+.env.local
+node_modules/
+.turbo/
+apps/web/dist/
+apps/web/.astro/
+apps/api/bin/
+apps/web/.impeccable/mocks/
+apps/web/.impeccable/review/
+apps/web/.impeccable/config.local.json
+*.exe
+*.tar
+*.tar.gz
+.DS_Store

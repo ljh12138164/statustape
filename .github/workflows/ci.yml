@@ -1,0 +1,131 @@
+name: CI and Deploy
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: apps/api/go.mod
+          cache-dependency-path: apps/api/go.sum
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck & vet (Turborepo)
+        run: pnpm check
+
+      - name: Run unit tests (Turborepo + Go race detector)
+        run: |
+          pnpm test
+          (cd apps/api && go test -race ./...)
+
+      - name: Build all apps (Turborepo)
+        env:
+          PUBLIC_SITE_URL: ${{ vars.PUBLIC_URL || 'https://status.ljhboard.cn' }}
+          BUILD_API_BASE: ${{ vars.PUBLIC_URL || 'https://status.ljhboard.cn' }}
+        run: pnpm build
+
+      - name: Check deployment scripts and release packaging
+        run: |
+          python3 deploy/server/test-release-packaging.py
+          bash -n deploy/server/deploy-statustape
+          bash -n deploy/server/statustape-deploy-gate
+          shellcheck deploy/server/deploy-statustape deploy/server/statustape-deploy-gate
+
+      - name: Build Go API release image
+        run: docker build --tag "statustape-api:sha-${GITHUB_SHA}" apps/api
+
+      - name: Package release bundle
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          docker save "statustape-api:sha-${GITHUB_SHA}" -o api-image.tar
+          tar -cf web-dist.tar -C apps/web/dist .
+          tar -czf statustape-release.tar.gz \
+            api-image.tar \
+            web-dist.tar \
+            deploy/compose.yaml \
+            deploy/server/deploy-statustape \
+            deploy/server/statustape-deploy-gate \
+            deploy/server/statustape-deploy.sudoers \
+            deploy/server/status.ljhboard.cn.conf
+
+      - uses: actions/upload-artifact@v7
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          name: statustape-release
+          path: statustape-release.tar.gz
+          compression-level: 0
+          retention-days: 3
+          if-no-files-found: error
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: statustape-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: statustape-release
+
+      - name: Notice when production environment is not configured yet
+        if: vars.DEPLOY_HOST == ''
+        run: |
+          echo "::notice::Skipped ECS deploy because vars.DEPLOY_HOST is not set in the 'production' GitHub environment yet."
+
+      - name: Deploy on Alibaba Cloud ECS (API + static web + Nginx sync)
+        if: vars.DEPLOY_HOST != ''
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          test -n "$DEPLOY_HOST" && test -n "$DEPLOY_SSH_KEY" && test -n "$DEPLOY_KNOWN_HOSTS"
+          install -d -m 700 ~/.ssh
+          umask 077
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/statustape_deploy
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/statustape_deploy -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            "statustape-deploy@$DEPLOY_HOST" "deploy sha-${GITHUB_SHA}" < statustape-release.tar.gz
+
+      - name: Verify public endpoints
+        if: vars.DEPLOY_HOST != '' && vars.PUBLIC_URL != ''
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          PUBLIC_URL: ${{ vars.PUBLIC_URL }}
+        run: |
+          HOST="${PUBLIC_URL#https://}"
+          HOST="${HOST%%/*}"
+          RESOLVE_ARGS=()
+          if ! getent hosts "$HOST" >/dev/null 2>&1; then
+            echo "::notice::DNS for $HOST not published yet; verifying TLS/Nginx directly against $DEPLOY_HOST"
+            RESOLVE_ARGS=(--resolve "${HOST}:443:${DEPLOY_HOST}")
+          fi
+          curl -fsS "${RESOLVE_ARGS[@]}" --retry 5 --retry-all-errors --max-time 10 "${PUBLIC_URL%/}/health" >/dev/null
+          curl -fsS "${RESOLVE_ARGS[@]}" --retry 5 --retry-all-errors --max-time 10 "${PUBLIC_URL%/}/zh/" -o /dev/null
+          curl -fsS "${RESOLVE_ARGS[@]}" --retry 5 --retry-all-errors --max-time 10 "${PUBLIC_URL%/}/ru/" -o /dev/null
+          curl -fsS "${RESOLVE_ARGS[@]}" --retry 5 --retry-all-errors --max-time 10 "${PUBLIC_URL%/}/mcp/server-card" >/dev/null
+          curl -fsS "${RESOLVE_ARGS[@]}" --retry 5 --retry-all-errors --max-time 10 "${PUBLIC_URL%/}/llms-full.txt" >/dev/null
+          curl -fsS "${RESOLVE_ARGS[@]}" --retry 5 --retry-all-errors --max-time 10 "${PUBLIC_URL%/}/sitemap-ru.xml" >/dev/null
+          test "$(curl -sS "${RESOLVE_ARGS[@]}" -o /dev/null -w '%{http_code}' "${PUBLIC_URL%/}/internal/diagnostics")" = 404

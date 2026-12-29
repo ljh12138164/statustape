@@ -1,0 +1,134 @@
+---
+import "@fontsource/inter/latin-400.css";
+import "@fontsource/inter/latin-500.css";
+import "@fontsource/inter/latin-600.css";
+import "@fontsource/inter/latin-700.css";
+import "@fontsource/inter/cyrillic-400.css";
+import "@fontsource/inter/cyrillic-500.css";
+import "@fontsource/inter/cyrillic-600.css";
+import "@fontsource/inter/cyrillic-700.css";
+import "@fontsource/jetbrains-mono/latin-400.css";
+import "@fontsource/jetbrains-mono/latin-600.css";
+import "@fontsource/jetbrains-mono/latin-700.css";
+import "@/styles/status-tape.css";
+
+import Head from "@/components/Head.astro";
+import { LocaleSwitcher } from "@/components/ui/LocaleSwitcher";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { DICT } from "@/i18n/dict";
+import {
+  feedHref,
+  LOCALE_CONFIGS,
+  localizePath,
+  type SupportedLocale,
+} from "@/i18n/locales";
+
+interface Props {
+  title: string;
+  description: string;
+  locale: SupportedLocale;
+  strippedPath: string;
+  activeNav?: "overview" | "rankings" | "compare" | "mcp" | "about";
+  activeServiceSlug?: string;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+}
+
+const {
+  title,
+  description,
+  locale,
+  strippedPath,
+  activeNav = "overview",
+  noindex = false,
+  jsonLd,
+} = Astro.props;
+
+const t = DICT[locale];
+const htmlLang = LOCALE_CONFIGS[locale].htmlLang;
+---
+
+<!doctype html>
+<html lang={htmlLang}>
+  <head>
+    <Head
+      title={title}
+      description={description}
+      locale={locale}
+      strippedPath={strippedPath}
+      noindex={noindex}
+      jsonLd={jsonLd}
+    />
+  </head>
+  <body>
+    <header class="st-topbar">
+      <div style="display:flex;align-items:center;gap:16px;min-width:0;">
+        <a class="st-brand" href={localizePath("/", locale)}>
+          <span class="st-brand-mark">ST</span>
+          <span>{t.brand}</span>
+        </a>
+        <nav class="st-nav" aria-label="Main navigation">
+          <a class="st-nav-link" href={localizePath("/", locale)} data-active={activeNav === "overview" ? "true" : undefined}>
+            {t.nav.overview}
+          </a>
+          <a class="st-nav-link" href={localizePath("/rankings/", locale)} data-active={activeNav === "rankings" ? "true" : undefined}>
+            {t.nav.rankings}
+          </a>
+          <a class="st-nav-link" href={localizePath("/compare/", locale)} data-active={activeNav === "compare" ? "true" : undefined}>
+            {t.nav.compare}
+          </a>
+          <a class="st-nav-link" href={localizePath("/mcp-guide/", locale)} data-active={activeNav === "mcp" ? "true" : undefined}>
+            {t.nav.mcp}
+          </a>
+          <a class="st-nav-link" href={localizePath("/about/", locale)} data-active={activeNav === "about" ? "true" : undefined}>
+            {t.nav.about}
+          </a>
+        </nav>
+      </div>
+      <div class="st-topbar-right">
+        <span class="st-live-counter" data-live-counter>26/26</span>
+        <LocaleSwitcher client:load locale={locale} strippedPath={strippedPath} label={t.nav.langLabel} />
+        <ThemeToggle
+          client:load
+          ariaLabel={t.nav.themeAria}
+          labels={{ light: t.nav.themeLight, system: t.nav.themeSystem, dark: t.nav.themeDark }}
+        />
+      </div>
+    </header>
+
+    <div class="st-main-wrap">
+      <main class="st-main">
+        <slot />
+      </main>
+
+      <footer class="st-footer">
+        <div class="st-footer-inner">
+          <span>{t.footer.disclaimer}</span>
+          <div class="st-footer-links">
+            <a href={feedHref("rss", locale)}>RSS</a>
+            <a href={feedHref("atom", locale)}>Atom</a>
+            <a href="/llms.txt">llms.txt</a>
+            <a href="/sitemap.xml">Sitemap</a>
+            <a href="https://cloud.ljhboard.cn" target="_blank" rel="noopener noreferrer" data-umami-event="crosslink_click">CloudTape</a>
+            <a href="https://price.ljhboard.cn" target="_blank" rel="noopener noreferrer" data-umami-event="crosslink_click">PriceTape</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script is:inline>
+      (function () {
+        fetch("/api/v1/live-status.json")
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (snap) {
+            if (!snap || typeof snap.total_services !== "number") return;
+            var el = document.querySelector("[data-live-counter]");
+            if (el) {
+              el.textContent = snap.operational + "/" + snap.total_services + (snap.degraded_or_down > 0 ? " · " + snap.degraded_or_down + "!" : "");
+            }
+          })
+          .catch(function () {});
+      })();
+    </script>
+  </body>
+</html>

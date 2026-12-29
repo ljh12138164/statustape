@@ -1,0 +1,30 @@
+{
+  "name": "@statustape/web",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev --host 127.0.0.1 --port 4323",
+    "build": "astro build",
+    "preview": "astro preview --host 127.0.0.1 --port 4323",
+    "check": "astro check",
+    "test": "node --experimental-strip-types --test test/seoSync.test.mjs"
+  },
+  "dependencies": {
+    "@astrojs/react": "^4.4.2",
+    "@fontsource/inter": "^5.3.2",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@radix-ui/react-dropdown-menu": "^2.3.1",
+    "@radix-ui/react-select": "^2.5.1",
+    "astro": "^5.7.0",
+    "lucide-react": "^1.95.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^5.8.2"
+  }
+}

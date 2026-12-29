@@ -1,0 +1,27 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { DICT } from "@/i18n/dict";
+import { localeStaticPaths, type SupportedLocale } from "@/i18n/locales";
+
+export function getStaticPaths() {
+  return localeStaticPaths();
+}
+
+const { locale } = Astro.props as { locale: SupportedLocale };
+const t = DICT[locale];
+---
+
+<BaseLayout
+  title={t.about.title}
+  description={t.about.desc}
+  locale={locale}
+  strippedPath="/about/"
+  activeNav="about"
+>
+  <h1 class="st-h1">{t.about.h1}</h1>
+  <div class="st-card" style="display:flex;flex-direction:column;gap:12px;font-size:14px;color:var(--text-muted);">
+    <p style="margin:0;">{t.about.body1}</p>
+    <p style="margin:0;">{t.about.body2}</p>
+    <p style="margin:0;">{t.about.body3}</p>
+  </div>
+</BaseLayout>

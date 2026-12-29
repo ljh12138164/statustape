@@ -1,0 +1,25 @@
+{
+  "name": "statustape",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "db:up": "docker compose up -d --wait postgres",
+    "dev": "turbo run dev --concurrency=10",
+    "dev:api": "pnpm --filter @statustape/api dev",
+    "dev:web": "pnpm --filter @statustape/web dev",
+    "collect": "pnpm --filter @statustape/api collect",
+    "check": "turbo run check",
+    "test": "turbo run test",
+    "build": "turbo run build",
+    "build:api": "turbo run build --filter=@statustape/api",
+    "build:web": "turbo run build --filter=@statustape/web",
+    "preview": "pnpm --filter @statustape/web preview"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.13"
+  }
+}

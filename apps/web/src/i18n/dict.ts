@@ -1,0 +1,1145 @@
+import type { SupportedLocale } from "./locales";
+
+export type CanonicalStatus = "operational" | "degraded" | "partial_outage" | "major_outage" | "maintenance" | "unknown";
+export type CanonicalImpact = "none" | "minor" | "major" | "critical" | "maintenance";
+export type IncidentLifecycle = "investigating" | "identified" | "monitoring" | "resolved" | "postmortem";
+export type ServiceCategory = "ai" | "dev" | "cloud" | "collab";
+
+export interface DictEntry {
+  brand: string;
+  tagline: string;
+  nav: {
+    overview: string;
+    rankings: string;
+    compare: string;
+    mcp: string;
+    about: string;
+    langLabel: string;
+    themeAria: string;
+    themeLight: string;
+    themeSystem: string;
+    themeDark: string;
+  };
+  categories: Record<ServiceCategory | "all", string>;
+  statuses: Record<CanonicalStatus, string>;
+  impacts: Record<CanonicalImpact, string>;
+  lifecycle: Record<IncidentLifecycle, string>;
+  home: {
+    title: string;
+    desc: string;
+    h1: string;
+    sub: string;
+    searchPlaceholder: string;
+    activeAlertTitle: string;
+    allOperational: string;
+    colService: string;
+    colStatus: string;
+    col30d: string;
+    col90d: string;
+    colIncidents: string;
+    colMttr: string;
+    colChecked: string;
+    recentIncidents: string;
+    noIncidents: string;
+    servicesTotal: string;
+    operationalCount: string;
+    issuesCount: string;
+    unknownCount: string;
+  };
+  detail: {
+    backOverview: string;
+    officialPage: string;
+    uptime30d: string;
+    uptime90d: string;
+    incidents90d: string;
+    mttr90d: string;
+    heatmapTitle: string;
+    heatmapSub: string;
+    componentsTitle: string;
+    showAllComponents: string;
+    hideOperationalComponents: string;
+    noComponents: string;
+    incidentsTitle: string;
+    noArchivedIncidents: string;
+    viewPostmortem: string;
+    troubleshootTitle: string;
+    quickCheckCmd: string;
+    copyBtn: string;
+    copiedBtn: string;
+    ecosystemTitle: string;
+    ecosystemAiDesc: string;
+    ecosystemCloudDesc: string;
+    visitPriceTape: string;
+    visitCloudTape: string;
+  };
+  rankings: {
+    title: string;
+    desc: string;
+    h1: string;
+    sub: string;
+    windowLabel: string;
+    days30: string;
+    days90: string;
+    days365: string;
+    colRank: string;
+    colDowntime: string;
+  };
+  compare: {
+    title: string;
+    desc: string;
+    h1: string;
+    sub: string;
+    presetsLabel: string;
+    selectService: string;
+  };
+  incident: {
+    title: string;
+    startedAt: string;
+    resolvedAt: string;
+    duration: string;
+    ongoing: string;
+    affectedComponents: string;
+    timelineTitle: string;
+    notFound: string;
+  };
+  mcp: {
+    title: string;
+    desc: string;
+    h1: string;
+    sub: string;
+    endpointLabel: string;
+    toolsTitle: string;
+    feedsTitle: string;
+    markdownTitle: string;
+  };
+  about: {
+    title: string;
+    desc: string;
+    h1: string;
+    body1: string;
+    body2: string;
+    body3: string;
+  };
+  footer: {
+    disclaimer: string;
+    updatedPrefix: string;
+  };
+}
+
+export const DICT: Record<SupportedLocale, DictEntry> = {
+  en: {
+    brand: "StatusTape",
+    tagline: "AI & Developer Infrastructure Status & SLA Radar",
+    nav: {
+      overview: "Overview",
+      rankings: "SLA Rankings",
+      compare: "Compare",
+      mcp: "MCP / RSS",
+      about: "About",
+      langLabel: "Language",
+      themeAria: "Color theme",
+      themeLight: "Light",
+      themeSystem: "System",
+      themeDark: "Dark",
+    },
+    categories: {
+      all: "All",
+      ai: "AI & Models",
+      dev: "Dev Infra",
+      cloud: "Cloud",
+      collab: "Payments & Collab",
+    },
+    statuses: {
+      operational: "Operational",
+      degraded: "Degraded",
+      partial_outage: "Partial Outage",
+      major_outage: "Major Outage",
+      maintenance: "Maintenance",
+      unknown: "Check Delayed",
+    },
+    impacts: {
+      none: "Notice",
+      minor: "Minor",
+      major: "Major",
+      critical: "Critical",
+      maintenance: "Maintenance",
+    },
+    lifecycle: {
+      investigating: "Investigating",
+      identified: "Identified",
+      monitoring: "Monitoring",
+      resolved: "Resolved",
+      postmortem: "Postmortem",
+    },
+    home: {
+      title: "StatusTape — Live AI & Developer Infrastructure Status & Permanent SLA Archive",
+      desc: "Free, read-only real-time outage tracker and permanent 90-day SLA/MTTR archive for OpenAI, Claude, Gemini, Cursor, xAI, GitHub, Cloudflare, AWS, and Stripe.",
+      h1: "AI & Developer Infrastructure Status",
+      sub: "Live official status polling, permanent incident archive, and cross-vendor SLA/MTTR radar.",
+      searchPlaceholder: "Filter services...",
+      activeAlertTitle: "Active Official Incidents",
+      allOperational: "All monitored services operational",
+      colService: "Service",
+      colStatus: "Status",
+      col30d: "30d Uptime",
+      col90d: "90d Uptime",
+      colIncidents: "90d Incidents",
+      colMttr: "90d MTTR",
+      colChecked: "Checked",
+      recentIncidents: "Recent Archived Incidents",
+      noIncidents: "No recent incidents recorded.",
+      servicesTotal: "Monitored",
+      operationalCount: "Operational",
+      issuesCount: "Disrupted",
+      unknownCount: "Delayed",
+    },
+    detail: {
+      backOverview: "All Services",
+      officialPage: "Official Status Page",
+      uptime30d: "30d Uptime",
+      uptime90d: "90d Uptime",
+      incidents90d: "90d Incidents",
+      mttr90d: "Median MTTR",
+      heatmapTitle: "90-Day Uptime History",
+      heatmapSub: "Hover any day for UTC downtime and incident counts.",
+      componentsTitle: "Service Components",
+      showAllComponents: "Show all operational components",
+      hideOperationalComponents: "Collapse operational groups",
+      noComponents: "No component breakdown published by upstream.",
+      incidentsTitle: "Permanent Incident Archive",
+      noArchivedIncidents: "No archived incidents recorded yet.",
+      viewPostmortem: "Full Timeline",
+      troubleshootTitle: "Quick Troubleshooting Guide",
+      quickCheckCmd: "Direct Connectivity Check",
+      copyBtn: "Copy",
+      copiedBtn: "Copied",
+      ecosystemTitle: "Backup & Pricing Tools",
+      ecosystemAiDesc: "Need a backup AI subscription or cross-provider pricing while upstream recovers?",
+      ecosystemCloudDesc: "Compare alternative VPS, bare-metal, and cloud infrastructure pricing in real time.",
+      visitPriceTape: "Compare AI Subscriptions (PriceTape)",
+      visitCloudTape: "Compare Cloud & VPS (CloudTape)",
+    },
+    rankings: {
+      title: "AI & Cloud SLA & MTTR Rankings — StatusTape",
+      desc: "Cross-vendor 30, 90, and 365-day uptime %, outage counts, total downtime, and median MTTR rankings.",
+      h1: "Cross-Vendor SLA & MTTR Rankings",
+      sub: "Objective comparison built from archived official incidents across 26 services.",
+      windowLabel: "Window",
+      days30: "Last 30 Days",
+      days90: "Last 90 Days",
+      days365: "Last 365 Days",
+      colRank: "#",
+      colDowntime: "Impact Mins",
+    },
+    compare: {
+      title: "Compare Service Reliability — StatusTape",
+      desc: "Compare uptime, incident counts, and recovery speed side-by-side across AI and developer platforms.",
+      h1: "Side-by-Side Reliability Comparison",
+      sub: "Select 2 to 4 services to compare live status, 90-day uptime, and MTTR.",
+      presetsLabel: "Quick Presets",
+      selectService: "Select service",
+    },
+    incident: {
+      title: "Incident Postmortem & Timeline",
+      startedAt: "Started (UTC)",
+      resolvedAt: "Resolved (UTC)",
+      duration: "Duration",
+      ongoing: "Ongoing",
+      affectedComponents: "Affected Components",
+      timelineTitle: "Official Update Timeline",
+      notFound: "Incident not found or not yet archived.",
+    },
+    mcp: {
+      title: "MCP, RSS & Markdown API Guide — StatusTape",
+      desc: "Connect AI Coding Agents to StatusTape via zero-auth read-only Streamable HTTP MCP, Markdown mirrors, or RSS/Atom feeds.",
+      h1: "MCP Server, RSS Feeds & Machine Endpoints",
+      sub: "Strictly read-only, zero-auth endpoints for AI agents and incident automation.",
+      endpointLabel: "Streamable HTTP MCP Endpoint",
+      toolsTitle: "Available Read-Only MCP Tools",
+      feedsTitle: "Incident RSS & Atom Feeds",
+      markdownTitle: "Markdown & LLM Index",
+    },
+    about: {
+      title: "About & Methodology — StatusTape",
+      desc: "How StatusTape polls official public status APIs, archives incidents permanently, and calculates uptime and MTTR.",
+      h1: "Methodology & Data Policy",
+      body1: "StatusTape polls 26 verified official public status APIs and RSS feeds serially every 3 to 10 minutes. It never uses crowdsourced rumors, never bypasses WAFs, and never marks a failed check as operational.",
+      body2: "Because many official status pages prune history after 30–90 days, StatusTape permanently archives incidents and timelines in PostgreSQL to calculate objective 30/90/365-day uptime and median MTTR.",
+      body3: "All data is read-only and informational. Always verify contractual SLA credits directly on each vendor's official status page.",
+    },
+    footer: {
+      disclaimer: "Read-only official status mirror & permanent SLA archive. Not affiliated with listed vendors.",
+      updatedPrefix: "Live",
+    },
+  },
+  zh: {
+    brand: "StatusTape",
+    tagline: "AI 与开发者基础设施实时状态与永久 SLA 雷达",
+    nav: {
+      overview: "总览",
+      rankings: "SLA 排行",
+      compare: "对比",
+      mcp: "MCP / RSS",
+      about: "关于",
+      langLabel: "语言",
+      themeAria: "切换主题",
+      themeLight: "浅色",
+      themeSystem: "跟随系统",
+      themeDark: "深色",
+    },
+    categories: {
+      all: "全部",
+      ai: "AI 与大模型",
+      dev: "开发基建",
+      cloud: "公有云",
+      collab: "支付与协作",
+    },
+    statuses: {
+      operational: "正常运行",
+      degraded: "性能下降",
+      partial_outage: "部分中断",
+      major_outage: "重大故障",
+      maintenance: "计划维护",
+      unknown: "检查延迟",
+    },
+    impacts: {
+      none: "公告",
+      minor: "轻微",
+      major: "较重",
+      critical: "严重",
+      maintenance: "维护",
+    },
+    lifecycle: {
+      investigating: "排查中",
+      identified: "已定位",
+      monitoring: "观察中",
+      resolved: "已恢复",
+      postmortem: "复盘报告",
+    },
+    home: {
+      title: "StatusTape — AI 与开发者基础设施实时状态监控与永久 SLA 档案",
+      desc: "免费、免登录、7 国语言实时监测 OpenAI、Claude、Gemini、Cursor、xAI、GitHub、Cloudflare、AWS、Stripe 官方状态，永久归档历史故障与 MTTR 排行。",
+      h1: "AI 与开发者基础设施实时状态",
+      sub: "直连官方公开状态接口，永久归档历史故障时间线，支持跨厂商 SLA 与恢复时长（MTTR）对比。",
+      searchPlaceholder: "搜索服务名称...",
+      activeAlertTitle: "当前活跃官方故障",
+      allOperational: "当前监测的 26 项服务全部正常运行",
+      colService: "服务",
+      colStatus: "当前状态",
+      col30d: "30 天可用率",
+      col90d: "90 天可用率",
+      colIncidents: "90 天故障",
+      colMttr: "90 天 MTTR",
+      colChecked: "最近检查",
+      recentIncidents: "近期归档故障动态",
+      noIncidents: "暂无近期故障记录。",
+      servicesTotal: "监测服务",
+      operationalCount: "正常运行",
+      issuesCount: "存在异常",
+      unknownCount: "检查延迟",
+    },
+    detail: {
+      backOverview: "返回全部服务",
+      officialPage: "官方状态页",
+      uptime30d: "30 天可用率",
+      uptime90d: "90 天可用率",
+      incidents90d: "90 天故障数",
+      mttr90d: "中位恢复时长",
+      heatmapTitle: "近 90 天可用率热力图",
+      heatmapSub: "悬停任意日期可查看当日 UTC 影响时长与故障次数。",
+      componentsTitle: "子组件运行状态",
+      showAllComponents: "展开全部正常组件",
+      hideOperationalComponents: "折叠正常组件组",
+      noComponents: "上游未公开细分组件列表。",
+      incidentsTitle: "永久故障档案",
+      noArchivedIncidents: "暂未记录到历史故障。",
+      viewPostmortem: "查看完整时间线",
+      troubleshootTitle: "快速排查指南",
+      quickCheckCmd: "本机连通性自检命令",
+      copyBtn: "复制",
+      copiedBtn: "已复制",
+      ecosystemTitle: "备用方案与比价工具",
+      ecosystemAiDesc: "上游故障期间需要备用 AI 订阅或核对实时价格？",
+      ecosystemCloudDesc: "实时对比替代 VPS、物理独服与主流云基础设施价格。",
+      visitPriceTape: "查看 AI 订阅比价（PriceTape）",
+      visitCloudTape: "查看云主机与 API 比价（CloudTape）",
+    },
+    rankings: {
+      title: "主流 AI 与云服务 SLA 与 MTTR 稳定性排行 — StatusTape",
+      desc: "基于永久归档官方故障数据，按 30/90/365 天横向对比 OpenAI、Claude、GitHub、Cloudflare、AWS 等服务的可用率与中位恢复时长。",
+      h1: "跨厂商 SLA 与恢复时长排行",
+      sub: "基于 26 家官方状态页永久归档数据客观统计。",
+      windowLabel: "统计周期",
+      days30: "近 30 天",
+      days90: "近 90 天",
+      days365: "近 365 天",
+      colRank: "#",
+      colDowntime: "影响分钟",
+    },
+    compare: {
+      title: "AI 与云服务稳定性对比 — StatusTape",
+      desc: "并排对比 2–4 家 AI 模型与开发者基础设施的 90 天可用率、故障频次与 MTTR 恢复速度。",
+      h1: "多服务稳定性横向对比",
+      sub: "选择 2 至 4 个服务并排查看实时状态、可用率与恢复效率。",
+      presetsLabel: "快捷对比",
+      selectService: "选择服务",
+    },
+    incident: {
+      title: "故障复盘与官方时间线",
+      startedAt: "开始时间 (UTC)",
+      resolvedAt: "恢复时间 (UTC)",
+      duration: "持续时长",
+      ongoing: "进行中",
+      affectedComponents: "受影响组件",
+      timelineTitle: "官方处置时间线",
+      notFound: "未找到该故障记录或尚未归档。",
+    },
+    mcp: {
+      title: "MCP、RSS 与 Markdown 接入指南 — StatusTape",
+      desc: "免密钥接入 StatusTape 只读 Streamable HTTP MCP、Markdown 视图与 RSS/Atom 故障订阅。",
+      h1: "MCP 服务、RSS 订阅与机器可读接口",
+      sub: "严格只读、免鉴权，供 AI Coding Agent 报错时自动排查上游状态。",
+      endpointLabel: "Streamable HTTP MCP 地址",
+      toolsTitle: "可用只读 MCP 工具",
+      feedsTitle: "故障 RSS / Atom 订阅",
+      markdownTitle: "Markdown 镜像与 LLM 索引",
+    },
+    about: {
+      title: "关于与数据口径 — StatusTape",
+      desc: "了解 StatusTape 的串行官方轮询机制、永久归档策略以及可用率与 MTTR 计算方式。",
+      h1: "数据口径与运行原则",
+      body1: "StatusTape 每 3–10 分钟串行轮询 26 家官方公开状态 API / RSS，不依赖众包误报，不绕过任何 WAF，且采集失败绝不误报为正常运行。",
+      body2: "由于多数官方状态页会在 30–90 天后滚动裁切历史故障，StatusTape 持续将事故与官方时间线持久化归档，用于客观计算 30/90/365 天可用率与中位恢复时长（MTTR）。",
+      body3: "本站全部数据仅供只读参考，不构成任何厂商 SLA 赔付依据，正式故障公告请以各官方状态页为准。",
+    },
+    footer: {
+      disclaimer: "只读官方状态聚合与永久 SLA 档案，与所列厂商无隶属关系。",
+      updatedPrefix: "实时",
+    },
+  },
+  ru: {
+    brand: "StatusTape",
+    tagline: "Мониторинг статуса и архив SLA для ИИ и облачных сервисов",
+    nav: {
+      overview: "Обзор",
+      rankings: "Рейтинг SLA",
+      compare: "Сравнение",
+      mcp: "MCP / RSS",
+      about: "О проекте",
+      langLabel: "Язык",
+      themeAria: "Тема оформления",
+      themeLight: "Светлая",
+      themeSystem: "Системная",
+      themeDark: "Тёмная",
+    },
+    categories: {
+      all: "Все",
+      ai: "ИИ и модели",
+      dev: "Инфраструктура",
+      cloud: "Облако",
+      collab: "Платежи и сервисы",
+    },
+    statuses: {
+      operational: "Работает",
+      degraded: "Замедление",
+      partial_outage: "Частичный сбой",
+      major_outage: "Крупный сбой",
+      maintenance: "Техобслуживание",
+      unknown: "Задержка проверки",
+    },
+    impacts: {
+      none: "Уведомление",
+      minor: "Незначительный",
+      major: "Серьёзный",
+      critical: "Критический",
+      maintenance: "Работы",
+    },
+    lifecycle: {
+      investigating: "Расследование",
+      identified: "Причина найдена",
+      monitoring: "Мониторинг",
+      resolved: "Устранено",
+      postmortem: "Отчёт",
+    },
+    home: {
+      title: "StatusTape — Статус OpenAI, Claude, Cursor, GitHub и архив сбоев SLA",
+      desc: "Бесплатный мониторинг официальных сбоев и постоянный архив инцидентов (SLA/MTTR) для OpenAI, Anthropic, Gemini, Cursor, xAI, GitHub, Cloudflare, AWS и Stripe.",
+      h1: "Статус ИИ и облачной инфраструктуры",
+      sub: "Официальные API статуса, постоянный архив инцидентов и рейтинг надёжности (SLA / MTTR).",
+      searchPlaceholder: "Поиск сервиса...",
+      activeAlertTitle: "Активные официальные сбои",
+      allOperational: "Все 26 отслеживаемых сервисов работают штатно",
+      colService: "Сервис",
+      colStatus: "Статус",
+      col30d: "30д аптайм",
+      col90d: "90д аптайм",
+      colIncidents: "Сбои 90д",
+      colMttr: "MTTR 90д",
+      colChecked: "Проверка",
+      recentIncidents: "Недавние инциденты",
+      noIncidents: "Недавних инцидентов не зафиксировано.",
+      servicesTotal: "Сервисов",
+      operationalCount: "Работают",
+      issuesCount: "Сбои",
+      unknownCount: "Задержка",
+    },
+    detail: {
+      backOverview: "Все сервисы",
+      officialPage: "Официальный статус",
+      uptime30d: "Аптайм 30д",
+      uptime90d: "Аптайм 90д",
+      incidents90d: "Сбоев за 90д",
+      mttr90d: "Медиана MTTR",
+      heatmapTitle: "История доступности за 90 дней",
+      heatmapSub: "Наведите на день, чтобы увидеть длительность сбоев (UTC).",
+      componentsTitle: "Компоненты сервиса",
+      showAllComponents: "Показать все работающие компоненты",
+      hideOperationalComponents: "Свернуть исправные группы",
+      noComponents: "Поставщик не публикует разбивку по компонентам.",
+      incidentsTitle: "Постоянный архив инцидентов",
+      noArchivedIncidents: "Архивных инцидентов пока нет.",
+      viewPostmortem: "Хронология",
+      troubleshootTitle: "Быстрая диагностика",
+      quickCheckCmd: "Проверка доступности через curl",
+      copyBtn: "Копировать",
+      copiedBtn: "Скопировано",
+      ecosystemTitle: "Резервные сервисы и цены",
+      ecosystemAiDesc: "Нужна резервная подписка на ИИ или сравнение цен во время сбоя?",
+      ecosystemCloudDesc: "Сравните актуальные цены на VPS, выделенные серверы и облака.",
+      visitPriceTape: "Сравнить подписки ИИ (PriceTape)",
+      visitCloudTape: "Сравнить VPS и облака (CloudTape)",
+    },
+    rankings: {
+      title: "Рейтинг SLA и MTTR для ИИ и облаков — StatusTape",
+      desc: "Сравнение аптайма, числа сбоев и времени восстановления (MTTR) за 30, 90 и 365 дней.",
+      h1: "Рейтинг надёжности SLA и MTTR",
+      sub: "Объективная статистика на основе архива официальных инцидентов 26 провайдеров.",
+      windowLabel: "Период",
+      days30: "30 дней",
+      days90: "90 дней",
+      days365: "365 дней",
+      colRank: "#",
+      colDowntime: "Минут сбоя",
+    },
+    compare: {
+      title: "Сравнение надёжности сервисов — StatusTape",
+      desc: "Сравните аптайм, частоту инцидентов и MTTR между ИИ и облачными провайдерами.",
+      h1: "Сравнение стабильности сервисов",
+      sub: "Выберите от 2 до 4 сервисов для сравнения статуса, аптайма и MTTR.",
+      presetsLabel: "Быстрые наборы",
+      selectService: "Выбрать сервис",
+    },
+    incident: {
+      title: "Разбор инцидента и хронология",
+      startedAt: "Начало (UTC)",
+      resolvedAt: "Завершение (UTC)",
+      duration: "Длительность",
+      ongoing: "Идёт сейчас",
+      affectedComponents: "Затронутые компоненты",
+      timelineTitle: "Официальная хронология",
+      notFound: "Инцидент не найден или ещё не архивирован.",
+    },
+    mcp: {
+      title: "MCP, RSS и Markdown API — StatusTape",
+      desc: "Подключите ИИ-агентов к StatusTape через read-only Streamable HTTP MCP, Markdown или RSS/Atom.",
+      h1: "MCP-сервер, RSS-ленты и машиночитаемые данные",
+      sub: "Только чтение, без API-ключа — для автоматической проверки сбоев агентами.",
+      endpointLabel: "Адрес Streamable HTTP MCP",
+      toolsTitle: "Инструменты MCP (только чтение)",
+      feedsTitle: "Ленты инцидентов RSS / Atom",
+      markdownTitle: "Markdown и индекс для LLM",
+    },
+    about: {
+      title: "О проекте и методология — StatusTape",
+      desc: "Как StatusTape опрашивает официальные API статуса, хранит архив и считает SLA/MTTR.",
+      h1: "Методология и принципы данных",
+      body1: "StatusTape последовательно опрашивает 26 официальных публичных API статуса каждые 3–10 минут. Ошибка опроса никогда не отображается как штатная работа.",
+      body2: "Многие официальные страницы удаляют историю спустя 30–90 дней; StatusTape хранит инциденты постоянно для расчёта честного аптайма и MTTR.",
+      body3: "Данные носят справочный характер. Для официальных SLA-компенсаций обращайтесь на страницу статуса провайдера.",
+    },
+    footer: {
+      disclaimer: "Независимый read-only агрегатор официальных статусов и архив SLA.",
+      updatedPrefix: "Обновлено",
+    },
+  },
+  ja: {
+    brand: "StatusTape",
+    tagline: "AI・開発者インフラ稼働状況＆永久SLAアーカイブ",
+    nav: {
+      overview: "概要",
+      rankings: "SLA順位",
+      compare: "比較",
+      mcp: "MCP / RSS",
+      about: "概要説明",
+      langLabel: "言語",
+      themeAria: "テーマ",
+      themeLight: "ライト",
+      themeSystem: "システム",
+      themeDark: "ダーク",
+    },
+    categories: {
+      all: "すべて",
+      ai: "AI・モデル",
+      dev: "開発基盤",
+      cloud: "クラウド",
+      collab: "決済・コラボ",
+    },
+    statuses: {
+      operational: "正常稼働",
+      degraded: "パフォーマンス低下",
+      partial_outage: "一部障害",
+      major_outage: "大規模障害",
+      maintenance: "メンテナンス",
+      unknown: "確認遅延",
+    },
+    impacts: {
+      none: "通知",
+      minor: "軽微",
+      major: "重大",
+      critical: "致命的",
+      maintenance: "保守",
+    },
+    lifecycle: {
+      investigating: "調査中",
+      identified: "原因特定",
+      monitoring: "監視中",
+      resolved: "復旧済",
+      postmortem: "事後報告",
+    },
+    home: {
+      title: "StatusTape — AI・クラウド公式障害監視＆永久SLAアーカイブ",
+      desc: "OpenAI、Claude、Gemini、Cursor、GitHub、Cloudflare、AWS、Stripeの公式稼働状況を無料監視し、障害履歴とMTTRを永久保存。",
+      h1: "AI・開発者インフラ稼働状況",
+      sub: "公式ステータスAPIのリアルタイム監視、永久障害アーカイブ、SLA/MTTR比較。",
+      searchPlaceholder: "サービスを検索...",
+      activeAlertTitle: "発生中の公式障害",
+      allOperational: "監視中の全26サービスは正常に稼働しています",
+      colService: "サービス",
+      colStatus: "状態",
+      col30d: "30日稼働率",
+      col90d: "90日稼働率",
+      colIncidents: "90日障害",
+      colMttr: "90日MTTR",
+      colChecked: "確認時刻",
+      recentIncidents: "最近の障害アーカイブ",
+      noIncidents: "最近の障害はありません。",
+      servicesTotal: "監視中",
+      operationalCount: "正常",
+      issuesCount: "障害・低下",
+      unknownCount: "確認遅延",
+    },
+    detail: {
+      backOverview: "一覧へ戻る",
+      officialPage: "公式ステータス頁",
+      uptime30d: "30日稼働率",
+      uptime90d: "90日稼働率",
+      incidents90d: "90日障害件数",
+      mttr90d: "中央値MTTR",
+      heatmapTitle: "過去90日間の稼働履歴",
+      heatmapSub: "各日にカーソルを合わせるとUTC影響時間を確認できます。",
+      componentsTitle: "コンポーネント状態",
+      showAllComponents: "正常なコンポーネントをすべて表示",
+      hideOperationalComponents: "正常グループを折りたたむ",
+      noComponents: "公式コンポーネント一覧は公開されていません。",
+      incidentsTitle: "永久障害アーカイブ",
+      noArchivedIncidents: "アーカイブされた障害はまだありません。",
+      viewPostmortem: "タイムラインを見る",
+      troubleshootTitle: "障害切り分けガイド",
+      quickCheckCmd: "疎通確認コマンド",
+      copyBtn: "コピー",
+      copiedBtn: "コピー済",
+      ecosystemTitle: "代替・価格比較ツール",
+      ecosystemAiDesc: "障害時のバックアップAI契約や価格比較はこちら。",
+      ecosystemCloudDesc: "VPS・専用サーバー・クラウドのリアルタイム価格を比較。",
+      visitPriceTape: "AIサブスク比較 (PriceTape)",
+      visitCloudTape: "クラウド＆VPS比較 (CloudTape)",
+    },
+    rankings: {
+      title: "AI・クラウドSLA＆MTTRランキング — StatusTape",
+      desc: "30日・90日・365日の稼働率、障害回数、復旧時間(MTTR)を横断比較。",
+      h1: "SLA・復旧速度(MTTR)ランキング",
+      sub: "26の公式ステータスページから永久保存した障害履歴に基づく客観集計。",
+      windowLabel: "期間",
+      days30: "過去30日",
+      days90: "過去90日",
+      days365: "過去365日",
+      colRank: "#",
+      colDowntime: "影響分",
+    },
+    compare: {
+      title: "サービス安定性比較 — StatusTape",
+      desc: "2〜4サービスを選択し、稼働率・障害件数・MTTRを並列比較。",
+      h1: "サービス安定性の並列比較",
+      sub: "最大4サービスを選んで90日稼働率とMTTRを比較します。",
+      presetsLabel: "クイック比較",
+      selectService: "サービスを選択",
+    },
+    incident: {
+      title: "障害タイムライン詳細",
+      startedAt: "発生時刻 (UTC)",
+      resolvedAt: "復旧時刻 (UTC)",
+      duration: "継続時間",
+      ongoing: "継続中",
+      affectedComponents: "影響コンポーネント",
+      timelineTitle: "公式アップデート履歴",
+      notFound: "障害レコードが見つかりません。",
+    },
+    mcp: {
+      title: "MCP・RSS・Markdown連携ガイド — StatusTape",
+      desc: "認証不要の読み取り専用MCP、Markdownミラー、RSS/AtomフィードでAIエージェントと連携。",
+      h1: "MCPサーバー・RSS・機械可読API",
+      sub: "APIエラー時にAIエージェントが公式障害を自動確認できる読み取り専用エンドポイント。",
+      endpointLabel: "Streamable HTTP MCP エンドポイント",
+      toolsTitle: "利用可能なMCPツール",
+      feedsTitle: "RSS / Atom 障害フィード",
+      markdownTitle: "Markdown・LLMインデックス",
+    },
+    about: {
+      title: "データ方針と算出方法 — StatusTape",
+      desc: "StatusTapeの収集方式、永久アーカイブ、稼働率・MTTRの算出基準。",
+      h1: "データ方針と算出基準",
+      body1: "StatusTapeは26の公式公開ステータスAPI/RSSを3〜10分ごとに直列巡回します。取得失敗を正常と誤表示することはありません。",
+      body2: "公式ページで30〜90日後に消える障害履歴をPostgreSQLに永久保存し、客観的な稼働率とMTTRを算出します。",
+      body3: "すべてのデータは参考情報です。正式なSLA判断は各社の公式ステータスページをご確認ください。",
+    },
+    footer: {
+      disclaimer: "公式ステータスAPIの読み取り専用アーカイブ。各提供元とは無関係です。",
+      updatedPrefix: "更新",
+    },
+  },
+  ko: {
+    brand: "StatusTape",
+    tagline: "AI·개발자 인프라 실시간 상태 및 영구 SLA 레이더",
+    nav: {
+      overview: "개요",
+      rankings: "SLA 순위",
+      compare: "비교",
+      mcp: "MCP / RSS",
+      about: "소개",
+      langLabel: "언어",
+      themeAria: "테마",
+      themeLight: "라이트",
+      themeSystem: "시스템",
+      themeDark: "다크",
+    },
+    categories: {
+      all: "전체",
+      ai: "AI·모델",
+      dev: "개발 인프라",
+      cloud: "클라우드",
+      collab: "결제·협업",
+    },
+    statuses: {
+      operational: "정상 작동",
+      degraded: "성능 저하",
+      partial_outage: "부분 장애",
+      major_outage: "대규모 장애",
+      maintenance: "점검 중",
+      unknown: "확인 지연",
+    },
+    impacts: {
+      none: "공지",
+      minor: "경미",
+      major: "중대",
+      critical: "치명",
+      maintenance: "점검",
+    },
+    lifecycle: {
+      investigating: "조사 중",
+      identified: "원인 파악",
+      monitoring: "모니터링",
+      resolved: "해결됨",
+      postmortem: "사후 보고",
+    },
+    home: {
+      title: "StatusTape — AI·개발자 인프라 실시간 장애 감지 및 영구 SLA 아카이브",
+      desc: "OpenAI, Claude, Gemini, Cursor, GitHub, Cloudflare, AWS, Stripe 공식 상태를 실시간 추적하고 90일 가동률과 MTTR을 영구 기록합니다.",
+      h1: "AI 및 개발자 인프라 실시간 상태",
+      sub: "공식 상태 API 직결 모니터링, 영구 장애 아카이브, 공급사별 SLA/MTTR 비교.",
+      searchPlaceholder: "서비스 검색...",
+      activeAlertTitle: "진행 중인 공식 장애",
+      allOperational: "모니터링 중인 26개 서비스 모두 정상 작동 중",
+      colService: "서비스",
+      colStatus: "상태",
+      col30d: "30일 가동률",
+      col90d: "90일 가동률",
+      colIncidents: "90일 장애",
+      colMttr: "90일 MTTR",
+      colChecked: "확인 시각",
+      recentIncidents: "최근 기록된 장애",
+      noIncidents: "최근 장애 기록이 없습니다.",
+      servicesTotal: "모니터링",
+      operationalCount: "정상",
+      issuesCount: "장애/저하",
+      unknownCount: "지연",
+    },
+    detail: {
+      backOverview: "전체 서비스",
+      officialPage: "공식 상태 페이지",
+      uptime30d: "30일 가동률",
+      uptime90d: "90일 가동률",
+      incidents90d: "90일 장애 수",
+      mttr90d: "중앙값 MTTR",
+      heatmapTitle: "최근 90일 가동률 히트맵",
+      heatmapSub: "날짜에 마우스를 올려 UTC 영향 시간을 확인하세요.",
+      componentsTitle: "구성 요소 상태",
+      showAllComponents: "정상 구성 요소 모두 보기",
+      hideOperationalComponents: "정상 그룹 접기",
+      noComponents: "공식 구성 요소 세부 목록이 제공되지 않습니다.",
+      incidentsTitle: "영구 장애 아카이브",
+      noArchivedIncidents: "아직 기록된 장애가 없습니다.",
+      viewPostmortem: "전체 타임라인",
+      troubleshootTitle: "빠른 장애 진단",
+      quickCheckCmd: "연결 상태 자가 진단 명령",
+      copyBtn: "복사",
+      copiedBtn: "복사됨",
+      ecosystemTitle: "대안 및 가격 비교",
+      ecosystemAiDesc: "장애 중 백업 AI 구독이나 가격 비교가 필요하신가요?",
+      ecosystemCloudDesc: "VPS, 베어메탈 및 클라우드 가격을 실시간으로 비교하세요.",
+      visitPriceTape: "AI 구독 비교 (PriceTape)",
+      visitCloudTape: "클라우드·VPS 비교 (CloudTape)",
+    },
+    rankings: {
+      title: "AI·클라우드 SLA 및 MTTR 순위 — StatusTape",
+      desc: "30일, 90일, 365일 기준 가동률, 장애 횟수, 복구 시간(MTTR) 순위.",
+      h1: "공급사별 SLA 및 MTTR 순위",
+      sub: "26개 공식 상태 페이지에서 영구 수집한 장애 데이터를 바탕으로 집계합니다.",
+      windowLabel: "기간",
+      days30: "최근 30일",
+      days90: "최근 90일",
+      days365: "최근 365일",
+      colRank: "#",
+      colDowntime: "영향 분",
+    },
+    compare: {
+      title: "서비스 안정성 비교 — StatusTape",
+      desc: "2~4개 서비스의 90일 가동률, 장애 빈도, MTTR을 나란히 비교합니다.",
+      h1: "서비스 안정성 나란히 비교",
+      sub: "2~4개 서비스를 선택해 실시간 상태와 가동률을 비교하세요.",
+      presetsLabel: "빠른 프리셋",
+      selectService: "서비스 선택",
+    },
+    incident: {
+      title: "장애 상세 및 타임라인",
+      startedAt: "시작 (UTC)",
+      resolvedAt: "해결 (UTC)",
+      duration: "지속 시간",
+      ongoing: "진행 중",
+      affectedComponents: "영향 구성 요소",
+      timelineTitle: "공식 업데이트 타임라인",
+      notFound: "장애 기록을 찾을 수 없습니다.",
+    },
+    mcp: {
+      title: "MCP, RSS 및 Markdown 연동 가이드 — StatusTape",
+      desc: "인증 없는 읽기 전용 MCP, Markdown 뷰, RSS/Atom 피드로 AI 에이전트를 연결하세요.",
+      h1: "MCP 서버, RSS 피드 및 머신 엔드포인트",
+      sub: "AI 코딩 에이전트가 API 오류 시 공식 장애를 즉시 확인할 수 있습니다.",
+      endpointLabel: "Streamable HTTP MCP 주소",
+      toolsTitle: "읽기 전용 MCP 도구",
+      feedsTitle: "장애 RSS / Atom 피드",
+      markdownTitle: "Markdown 및 LLM 인덱스",
+    },
+    about: {
+      title: "소개 및 집계 기준 — StatusTape",
+      desc: "StatusTape의 공식 API 수집 방식, 영구 아카이브 및 SLA/MTTR 산정 기준.",
+      h1: "데이터 수집 및 산정 기준",
+      body1: "StatusTape는 26개 공식 상태 API/RSS를 3~10분마다 순차 점검합니다. 수집 실패를 정상으로 오표시하지 않습니다.",
+      body2: "공식 페이지에서 30~90일 후 삭제되는 장애 이력을 영구 보관해 객관적인 가동률과 MTTR을 제공합니다.",
+      body3: "모든 정보는 참고용이며 공식 SLA 보상은 각 공급사 상태 페이지를 확인하세요.",
+    },
+    footer: {
+      disclaimer: "읽기 전용 공식 상태 미러 및 영구 SLA 아카이브. 각 공급사와 무관합니다.",
+      updatedPrefix: "실시간",
+    },
+  },
+  es: {
+    brand: "StatusTape",
+    tagline: "Radar de Estado en Vivo y Archivo Permanente de SLA para IA y Cloud",
+    nav: {
+      overview: "Resumen",
+      rankings: "Ranking SLA",
+      compare: "Comparar",
+      mcp: "MCP / RSS",
+      about: "Acerca de",
+      langLabel: "Idioma",
+      themeAria: "Tema",
+      themeLight: "Claro",
+      themeSystem: "Sistema",
+      themeDark: "Oscuro",
+    },
+    categories: {
+      all: "Todos",
+      ai: "IA y Modelos",
+      dev: "Infra Dev",
+      cloud: "Nube",
+      collab: "Pagos y Colab",
+    },
+    statuses: {
+      operational: "Operativo",
+      degraded: "Degradado",
+      partial_outage: "Interrupción parcial",
+      major_outage: "Caída grave",
+      maintenance: "Mantenimiento",
+      unknown: "Verificación retrasada",
+    },
+    impacts: {
+      none: "Aviso",
+      minor: "Menor",
+      major: "Mayor",
+      critical: "Crítico",
+      maintenance: "Mantenimiento",
+    },
+    lifecycle: {
+      investigating: "Investigando",
+      identified: "Identificado",
+      monitoring: "Monitorizando",
+      resolved: "Resuelto",
+      postmortem: "Postmortem",
+    },
+    home: {
+      title: "StatusTape — Estado en Vivo de IA y Cloud y Archivo Permanente de SLA",
+      desc: "Monitor gratuito de solo lectura y archivo permanente de incidentes (SLA/MTTR) para OpenAI, Claude, Gemini, Cursor, GitHub, Cloudflare, AWS y Stripe.",
+      h1: "Estado en Vivo de Infraestructura IA y Dev",
+      sub: "Consulta oficial en tiempo real, archivo permanente de incidentes y ranking SLA/MTTR.",
+      searchPlaceholder: "Filtrar servicios...",
+      activeAlertTitle: "Incidentes oficiales activos",
+      allOperational: "Los 26 servicios monitorizados operan con normalidad",
+      colService: "Servicio",
+      colStatus: "Estado",
+      col30d: "Uptime 30d",
+      col90d: "Uptime 90d",
+      colIncidents: "Incidentes 90d",
+      colMttr: "MTTR 90d",
+      colChecked: "Revisado",
+      recentIncidents: "Incidentes archivados recientes",
+      noIncidents: "Sin incidentes recientes registrados.",
+      servicesTotal: "Monitorizados",
+      operationalCount: "Operativos",
+      issuesCount: "Con incidencias",
+      unknownCount: "Retrasados",
+    },
+    detail: {
+      backOverview: "Todos los servicios",
+      officialPage: "Página oficial",
+      uptime30d: "Uptime 30d",
+      uptime90d: "Uptime 90d",
+      incidents90d: "Incidentes 90d",
+      mttr90d: "MTTR mediano",
+      heatmapTitle: "Historial de disponibilidad (90 días)",
+      heatmapSub: "Pasa el cursor por cualquier día para ver el impacto en UTC.",
+      componentsTitle: "Componentes del servicio",
+      showAllComponents: "Mostrar componentes operativos",
+      hideOperationalComponents: "Ocultar grupos operativos",
+      noComponents: "El proveedor no publica desglose por componentes.",
+      incidentsTitle: "Archivo permanente de incidentes",
+      noArchivedIncidents: "Aún no hay incidentes archivados.",
+      viewPostmortem: "Ver cronología",
+      troubleshootTitle: "Guía rápida de diagnóstico",
+      quickCheckCmd: "Comprobación rápida con curl",
+      copyBtn: "Copiar",
+      copiedBtn: "Copiado",
+      ecosystemTitle: "Alternativas y precios",
+      ecosystemAiDesc: "¿Necesitas una suscripción de IA de respaldo durante una caída?",
+      ecosystemCloudDesc: "Compara precios en vivo de VPS, servidores dedicados y nube.",
+      visitPriceTape: "Comparar suscripciones IA (PriceTape)",
+      visitCloudTape: "Comparar VPS y Cloud (CloudTape)",
+    },
+    rankings: {
+      title: "Ranking SLA y MTTR de IA y Cloud — StatusTape",
+      desc: "Comparativa de disponibilidad, incidentes y MTTR a 30, 90 y 365 días.",
+      h1: "Ranking de SLA y MTTR por proveedor",
+      sub: "Métricas objetivas calculadas desde incidentes oficiales archivados.",
+      windowLabel: "Ventana",
+      days30: "30 días",
+      days90: "90 días",
+      days365: "365 días",
+      colRank: "#",
+      colDowntime: "Min. impacto",
+    },
+    compare: {
+      title: "Comparar fiabilidad de servicios — StatusTape",
+      desc: "Compara disponibilidad, incidentes y MTTR de 2 a 4 servicios lado a lado.",
+      h1: "Comparativa de fiabilidad",
+      sub: "Selecciona entre 2 y 4 servicios para comparar estado y SLA.",
+      presetsLabel: "Preajustes",
+      selectService: "Elegir servicio",
+    },
+    incident: {
+      title: "Cronología del incidente",
+      startedAt: "Inicio (UTC)",
+      resolvedAt: "Resuelto (UTC)",
+      duration: "Duración",
+      ongoing: "En curso",
+      affectedComponents: "Componentes afectados",
+      timelineTitle: "Actualizaciones oficiales",
+      notFound: "Incidente no encontrado o pendiente de archivo.",
+    },
+    mcp: {
+      title: "Guía MCP, RSS y Markdown — StatusTape",
+      desc: "Conecta agentes de IA mediante MCP Streamable HTTP de solo lectura, Markdown y RSS/Atom.",
+      h1: "Servidor MCP, RSS y Endpoints de Máquina",
+      sub: "Solo lectura, sin clave API, ideal para agentes de código.",
+      endpointLabel: "Endpoint Streamable HTTP MCP",
+      toolsTitle: "Herramientas MCP disponibles",
+      feedsTitle: "Feeds RSS / Atom de incidentes",
+      markdownTitle: "Markdown e índice LLM",
+    },
+    about: {
+      title: "Acerca de y Metodología — StatusTape",
+      desc: "Cómo StatusTape recopila APIs oficiales, archiva incidentes y calcula SLA y MTTR.",
+      h1: "Metodología y política de datos",
+      body1: "StatusTape consulta en serie 26 APIs oficiales cada 3–10 minutos. Un fallo de red nunca se marca como operativo.",
+      body2: "Al archivar de forma permanente cada incidente oficial, ofrecemos historial de 90/365 días y MTTR mediano real.",
+      body3: "Información de solo lectura sin afiliación oficial con los proveedores listados.",
+    },
+    footer: {
+      disclaimer: "Espejo oficial de solo lectura y archivo SLA permanente. Sin afiliación comercial.",
+      updatedPrefix: "En vivo",
+    },
+  },
+  de: {
+    brand: "StatusTape",
+    tagline: "Live-Status-Radar & Permanentes SLA-Archiv für KI & Cloud",
+    nav: {
+      overview: "Übersicht",
+      rankings: "SLA-Ranking",
+      compare: "Vergleich",
+      mcp: "MCP / RSS",
+      about: "Über",
+      langLabel: "Sprache",
+      themeAria: "Farbschema",
+      themeLight: "Hell",
+      themeSystem: "System",
+      themeDark: "Dunkel",
+    },
+    categories: {
+      all: "Alle",
+      ai: "KI & Modelle",
+      dev: "Dev-Infra",
+      cloud: "Cloud",
+      collab: "Zahlung & Collab",
+    },
+    statuses: {
+      operational: "Betriebsbereit",
+      degraded: "Beeinträchtigt",
+      partial_outage: "Teilausfall",
+      major_outage: "Schwerer Ausfall",
+      maintenance: "Wartung",
+      unknown: "Prüfung verzögert",
+    },
+    impacts: {
+      none: "Hinweis",
+      minor: "Gering",
+      major: "Erheblich",
+      critical: "Kritisch",
+      maintenance: "Wartung",
+    },
+    lifecycle: {
+      investigating: "Untersuchung",
+      identified: "Identifiziert",
+      monitoring: "Beobachtung",
+      resolved: "Behoben",
+      postmortem: "Postmortem",
+    },
+    home: {
+      title: "StatusTape — Live-Status für KI & Entwickler-Infrastruktur + SLA-Archiv",
+      desc: "Kostenloser Live-Störungsradar und permanentes 90-Tage-SLA/MTTR-Archiv für OpenAI, Claude, Gemini, Cursor, GitHub, Cloudflare, AWS und Stripe.",
+      h1: "KI- & Entwickler-Infrastruktur-Status",
+      sub: "Offizielle Status-APIs, dauerhaftes Störungsarchiv und anbieterübergreifender SLA/MTTR-Vergleich.",
+      searchPlaceholder: "Dienste filtern...",
+      activeAlertTitle: "Aktive offizielle Störungen",
+      allOperational: "Alle 26 überwachten Dienste arbeiten normal",
+      colService: "Dienst",
+      colStatus: "Status",
+      col30d: "30T Uptime",
+      col90d: "90T Uptime",
+      colIncidents: "90T Vorfälle",
+      colMttr: "90T MTTR",
+      colChecked: "Geprüft",
+      recentIncidents: "Aktuelle archivierte Vorfälle",
+      noIncidents: "Keine aktuellen Vorfälle verzeichnet.",
+      servicesTotal: "Überwacht",
+      operationalCount: "Normal",
+      issuesCount: "Gestört",
+      unknownCount: "Verzögert",
+    },
+    detail: {
+      backOverview: "Alle Dienste",
+      officialPage: "Offizielle Statusseite",
+      uptime30d: "30T Uptime",
+      uptime90d: "90T Uptime",
+      incidents90d: "90T Vorfälle",
+      mttr90d: "Median MTTR",
+      heatmapTitle: "90-Tage-Verfügbarkeit",
+      heatmapSub: "Über einen Tag fahren für UTC-Ausfallminuten und Vorfälle.",
+      componentsTitle: "Dienstkomponenten",
+      showAllComponents: "Alle betriebsbereiten Komponenten zeigen",
+      hideOperationalComponents: "Normale Gruppen einklappen",
+      noComponents: "Kein Komponenten-Aufschlüsselung vom Anbieter verfügbar.",
+      incidentsTitle: "Permanentes Vorfallarchiv",
+      noArchivedIncidents: "Noch keine archivierten Vorfälle.",
+      viewPostmortem: "Vollständige Chronik",
+      troubleshootTitle: "Schnell-Fehlerdiagnose",
+      quickCheckCmd: "Direkter Verbindungstest",
+      copyBtn: "Kopieren",
+      copiedBtn: "Kopiert",
+      ecosystemTitle: "Alternativen & Preisvergleich",
+      ecosystemAiDesc: "Backup-KI-Abo oder Preisvergleich während einer Störung benötigt?",
+      ecosystemCloudDesc: "VPS-, Dedicated-Server- und Cloud-Preise in Echtzeit vergleichen.",
+      visitPriceTape: "KI-Abos vergleichen (PriceTape)",
+      visitCloudTape: "Cloud & VPS vergleichen (CloudTape)",
+    },
+    rankings: {
+      title: "KI- & Cloud-SLA- & MTTR-Ranking — StatusTape",
+      desc: "Vergleich von Verfügbarkeit, Vorfällen und MTTR über 30, 90 und 365 Tage.",
+      h1: "Anbieter-SLA- & MTTR-Ranking",
+      sub: "Objektive Auswertung aus dauerhaft archivierten offiziellen Vorfällen.",
+      windowLabel: "Zeitraum",
+      days30: "Letzte 30 Tage",
+      days90: "Letzte 90 Tage",
+      days365: "Letzte 365 Tage",
+      colRank: "#",
+      colDowntime: "Ausfall-Min.",
+    },
+    compare: {
+      title: "Dienst-Zuverlässigkeit vergleichen — StatusTape",
+      desc: "Vergleiche Uptime, Vorfälle und MTTR von 2 bis 4 Diensten direkt nebeneinander.",
+      h1: "Zuverlässigkeitsvergleich",
+      sub: "Wähle 2 bis 4 Dienste für den direkten SLA- und MTTR-Vergleich.",
+      presetsLabel: "Schnellauswahl",
+      selectService: "Dienst wählen",
+    },
+    incident: {
+      title: "Vorfallchronik & Details",
+      startedAt: "Beginn (UTC)",
+      resolvedAt: "Behoben (UTC)",
+      duration: "Dauer",
+      ongoing: "Laufend",
+      affectedComponents: "Betroffene Komponenten",
+      timelineTitle: "Offizielle Updates",
+      notFound: "Vorfall nicht gefunden oder noch nicht archiviert.",
+    },
+    mcp: {
+      title: "MCP-, RSS- & Markdown-Anleitung — StatusTape",
+      desc: "KI-Coding-Agenten per schreibgeschütztem Streamable HTTP MCP, Markdown oder RSS/Atom anbinden.",
+      h1: "MCP-Server, RSS-Feeds & Maschinen-Endpunkte",
+      sub: "Strikt schreibgeschützt, ohne API-Key — für automatische Störungsprüfungen.",
+      endpointLabel: "Streamable HTTP MCP-Endpunkt",
+      toolsTitle: "Verfügbare MCP-Tools (Read-Only)",
+      feedsTitle: "RSS- / Atom-Störungsfeeds",
+      markdownTitle: "Markdown & LLM-Index",
+    },
+    about: {
+      title: "Über & Methodik — StatusTape",
+      desc: "Wie StatusTape offizielle Status-APIs abfragt, Vorfälle archiviert und SLA/MTTR berechnet.",
+      h1: "Methodik & Datenrichtlinie",
+      body1: "StatusTape fragt 26 offizielle Status-APIs alle 3–10 Minuten seriell ab. Abruffehler werden niemals als betriebsbereit markiert.",
+      body2: "Vorfälle werden dauerhaft archiviert, um objektive 30/90/365-Tage-Uptime und Median-MTTR zu berechnen.",
+      body3: "Alle Angaben sind schreibgeschützt und unverbindlich. Verbindliche SLA-Gutschriften richten sich nach dem jeweiligen Anbieter.",
+    },
+    footer: {
+      disclaimer: "Schreibgeschützter offizieller Status-Spiegel & permanentes SLA-Archiv. Keine Anbieter-Partnerschaft.",
+      updatedPrefix: "Live",
+    },
+  },
+};

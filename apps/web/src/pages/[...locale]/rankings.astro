@@ -1,0 +1,60 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { RankingsWorkspace } from "@/components/ui/RankingsWorkspace";
+import { DICT } from "@/i18n/dict";
+import {
+  ALL_SERVICE_SLUGS,
+  localeStaticPaths,
+  localizePath,
+  type SupportedLocale,
+} from "@/i18n/locales";
+import { fetchBuildJSON, type RankingRowDTO } from "@/lib/api";
+import { SERVICE_META } from "@/lib/serviceMeta";
+
+export function getStaticPaths() {
+  return localeStaticPaths();
+}
+
+const { locale } = Astro.props as { locale: SupportedLocale };
+const t = DICT[locale];
+const siteOrigin = (Astro.site?.toString() || "https://status.ljhboard.cn").replace(/\/+$/, "");
+
+const fallbackRows: RankingRowDTO[] = ALL_SERVICE_SLUGS.map((slug) => ({
+  service_slug: slug,
+  service_name: SERVICE_META[slug].name,
+  category: SERVICE_META[slug].category,
+  overall_status: "unknown",
+  uptime_pct: 100,
+  incident_count: 0,
+  downtime_minutes: 0,
+  mttr_minutes: 0,
+}));
+
+const resp = await fetchBuildJSON<{ rankings: RankingRowDTO[] }>("/api/v1/rankings?days=90", { rankings: fallbackRows });
+const rows = resp.rankings?.length ? resp.rankings : fallbackRows;
+
+const itemListLd = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  name: t.rankings.h1,
+  itemListElement: rows.slice(0, 26).map((r, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    name: r.service_name,
+    url: `${siteOrigin}${localizePath(`/status/${r.service_slug}/`, locale)}`,
+  })),
+};
+---
+
+<BaseLayout
+  title={t.rankings.title}
+  description={t.rankings.desc}
+  locale={locale}
+  strippedPath="/rankings/"
+  activeNav="rankings"
+  jsonLd={itemListLd}
+>
+  <h1 class="st-h1">{t.rankings.h1}</h1>
+  <p class="st-sub">{t.rankings.sub}</p>
+  <RankingsWorkspace client:load locale={locale} initialRows={rows} />
+</BaseLayout>

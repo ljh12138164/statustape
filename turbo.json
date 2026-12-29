@@ -1,0 +1,33 @@
+{
+  "$schema": "https://turborepo.dev/schema.json",
+  "ui": "tui",
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*", "../../.env*"],
+      "passThroughEnv": [
+        "PUBLIC_SITE_URL",
+        "BUILD_API_BASE",
+        "PUBLIC_UMAMI_WEBSITE_ID",
+        "GOOGLE_SITE_VERIFICATION",
+        "BING_SITE_VERIFICATION",
+        "YANDEX_SITE_VERIFICATION",
+        "BAIDU_SITE_VERIFICATION"
+      ],
+      "outputs": ["dist/**", "bin/**"]
+    },
+    "check": {
+      "dependsOn": ["^check"]
+    },
+    "test": {
+      "dependsOn": ["^check"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "collect": {
+      "cache": false
+    }
+  }
+}

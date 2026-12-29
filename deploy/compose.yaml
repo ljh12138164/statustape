@@ -1,0 +1,34 @@
+name: statustape
+
+# Production compose for Beijing ECS sharing rss-site-postgres-1 (PG18 on rss-site_database)
+services:
+  api:
+    image: statustape-api:${IMAGE_TAG:?}
+    pull_policy: never
+    restart: unless-stopped
+    mem_limit: 96m
+    memswap_limit: 128m
+    env_file:
+      - .env
+    environment:
+      APP_ADDR: ":8092"
+      PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:-https://status.ljhboard.cn}
+      HTTP_FORCE_IPV4: ${HTTP_FORCE_IPV4:-true}
+      SCHEDULER_MAX_CONCURRENCY: ${SCHEDULER_MAX_CONCURRENCY:-1}
+      SCHEDULER_GAP_SECONDS: ${SCHEDULER_GAP_SECONDS:-2}
+    networks:
+      - default
+      - shared-pg
+    ports:
+      - "127.0.0.1:18092:8092"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8092/health || exit 1"]
+      interval: 15s
+      start_period: 15s
+      timeout: 5s
+      retries: 6
+
+networks:
+  shared-pg:
+    external: true
+    name: rss-site_database

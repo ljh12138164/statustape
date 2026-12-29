@@ -1,0 +1,17 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="404 — StatusTape"
+  description="Page not found."
+  locale="en"
+  strippedPath="/"
+  noindex={true}
+>
+  <div class="st-card">
+    <h1 class="st-h1">404 — Page Not Found</h1>
+    <p class="st-sub">The requested status page or incident record does not exist.</p>
+    <a class="st-btn" href="/">Back to Overview</a>
+  </div>
+</BaseLayout>

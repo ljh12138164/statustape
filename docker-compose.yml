@@ -1,0 +1,35 @@
+name: statustape
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    mem_limit: 160m
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-statustape}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-statustape_dev_change_me}
+      POSTGRES_DB: ${POSTGRES_DB:-statustape}
+    ports:
+      - "127.0.0.1:55436:5432"
+    volumes:
+      - statustape-pgdata:/var/lib/postgresql
+    command:
+      - postgres
+      - -c
+      - shared_buffers=32MB
+      - -c
+      - max_connections=15
+      - -c
+      - work_mem=2MB
+      - -c
+      - maintenance_work_mem=16MB
+      - -c
+      - effective_cache_size=64MB
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-statustape} -d ${POSTGRES_DB:-statustape}"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  statustape-pgdata:
