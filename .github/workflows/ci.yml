@@ -41,6 +41,7 @@ jobs:
         env:
           PUBLIC_SITE_URL: ${{ vars.PUBLIC_URL || 'https://status.ljhboard.cn' }}
           BUILD_API_BASE: ${{ vars.PUBLIC_URL || 'https://status.ljhboard.cn' }}
+          PUBLIC_UMAMI_WEBSITE_ID: ${{ vars.PUBLIC_UMAMI_WEBSITE_ID || '' }}
         run: pnpm build
 
       - name: Check deployment scripts and release packaging
