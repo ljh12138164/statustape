@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, CheckCircle2, Rss, Search } from "lucide-react";
-import { DICT, type ServiceCategory } from "@/i18n/dict";
+import { ArrowLeftRight, ArrowRight, CheckCircle2, Search } from "lucide-react";
+import { DICT, type IncidentLifecycle, type ServiceCategory } from "@/i18n/dict";
 import { feedHref, localizePath, type SupportedLocale } from "@/i18n/locales";
 import {
   fetchLiveStatus,
@@ -49,22 +49,20 @@ export function LiveOverviewWorkspace({ locale, initialServices, initialIncident
     };
   }, []);
 
-  const stats = useMemo(() => {
-    if (snapshot) {
-      return {
-        total: snapshot.total_services,
-        operational: snapshot.operational,
-        issues: snapshot.degraded_or_down,
-      };
-    }
-    let operational = 0;
-    let issues = 0;
-    for (const s of services) {
-      if (s.overall_status === "operational") operational++;
-      else if (s.overall_status !== "unknown") issues++;
-    }
-    return { total: services.length, operational, issues };
-  }, [services, snapshot]);
+  const summary = useMemo(() => {
+    const validUptime = services.filter((s) => typeof s.uptime_90d === "number" && s.uptime_90d > 0);
+    const avgUptime =
+      validUptime.length > 0
+        ? validUptime.reduce((acc, s) => acc + s.uptime_90d, 0) / validUptime.length
+        : 100;
+    const withMttr = services.filter((s) => (s.mttr_minutes_90d || 0) > 0);
+    const avgMttr =
+      withMttr.length > 0
+        ? Math.round(withMttr.reduce((acc, s) => acc + s.mttr_minutes_90d, 0) / withMttr.length)
+        : 0;
+    const totalInc90 = services.reduce((acc, s) => acc + (s.incidents_90d || 0), 0);
+    return { avgUptime, avgMttr, totalInc90 };
+  }, [services]);
 
   const byCategory = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -89,176 +87,259 @@ export function LiveOverviewWorkspace({ locale, initialServices, initialIncident
     return groups;
   }, [services, onlyIssues, query]);
 
-  const activeAlerts = snapshot?.active_incidents ?? initialIncidents.filter((i) => i.status !== "resolved" && i.status !== "postmortem");
+  const activeAlerts =
+    snapshot?.active_incidents ??
+    initialIncidents.filter((i) => i.status !== "resolved" && i.status !== "postmortem");
 
-  const renderDomainPanel = (cat: ServiceCategory) => {
+  const renderServiceRow = (svc: ServiceSummaryDTO) => (
+    <a
+      key={svc.slug}
+      href={localizePath(`/status/${svc.slug}/`, locale)}
+      className="st-svc-row"
+    >
+      <span className="st-svc-name">
+        <span>{svc.name}</span>
+      </span>
+      <UptimeHeatmap days={svc.recent_days_30 || []} mini />
+      <span className="st-svc-pct">{svc.uptime_90d.toFixed(2)}%</span>
+      <StatusBadge status={svc.overall_status} locale={locale} />
+    </a>
+  );
+
+  const renderCategoryPanel = (cat: ServiceCategory, twoCol = false) => {
     const list = byCategory[cat];
-    const degCount = list.filter((s) => s.overall_status !== "operational" && s.overall_status !== "unknown").length;
     return (
       <section className="st-panel" key={cat}>
         <div className="st-panel-head">
-          <span>
-            {t.categories[cat]}
-            <span className="mono" style={{ color: "var(--text-dim)", marginLeft: 6 }}>({list.length})</span>
-          </span>
-          <div className="st-panel-head-right">
-            <span style={{ color: degCount > 0 ? "var(--st-deg)" : "var(--st-op)" }}>
-              {degCount > 0 ? `${degCount} ${t.home.issuesCount}` : `${list.length}/${list.length} ${t.statuses.operational}`}
-            </span>
+          <div className="st-panel-title-wrap">
+            <span>{t.categories[cat]}</span>
+            <span className="st-count-chip">{list.length}</span>
           </div>
-        </div>
-        <div>
-          {list.length === 0 ? (
-            <div style={{ padding: "12px", fontSize: 12.5, color: "var(--text-dim)" }}>—</div>
+          {twoCol ? (
+            <div className="st-panel-meta">
+              <span className="st-legend-item">
+                <span className="st-legend-swatch" style={{ background: "var(--st-op-bar)" }} />
+                {t.statuses.operational}
+              </span>
+              <span className="st-legend-item">
+                <span className="st-legend-swatch" style={{ background: "var(--st-deg-bar)" }} />
+                {t.statuses.degraded}
+              </span>
+              <span className="st-legend-item">
+                <span className="st-legend-swatch" style={{ background: "var(--st-maj-bar)" }} />
+                {t.statuses.major_outage}
+              </span>
+            </div>
           ) : (
-            list.map((svc) => {
-              const isDegraded = svc.overall_status !== "operational" && svc.overall_status !== "unknown";
-              return (
-                <a
-                  key={svc.slug}
-                  href={localizePath(`/status/${svc.slug}/`, locale)}
-                  className="st-svc-row"
-                  data-degraded={isDegraded ? "true" : undefined}
-                >
-                  <span className="st-svc-name">
-                    <span className="st-dot" data-status={svc.overall_status} />
-                    <span>{svc.name}</span>
-                  </span>
-                  <UptimeHeatmap days={svc.recent_days_30 || []} mini />
-                  <span className="st-svc-pct">{svc.uptime_90d.toFixed(2)}%</span>
-                  <StatusBadge status={svc.overall_status} locale={locale} />
-                </a>
-              );
-            })
+            <span className="st-panel-meta">24d · 90d SLA</span>
           )}
         </div>
+        {list.length === 0 ? (
+          <div style={{ padding: "10px 4px", fontSize: 12.5, color: "var(--text-dim)" }}>—</div>
+        ) : (
+          <div className={twoCol ? "st-infra-2col" : "st-svc-list"}>
+            {list.map(renderServiceRow)}
+          </div>
+        )}
       </section>
     );
   };
 
   return (
     <div>
-      <div className="st-alert" data-has-issues={activeAlerts.length > 0 ? "true" : "false"}>
-        {activeAlerts.length > 0 ? (
-          <>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 600, fontSize: 13 }}>
-              <AlertTriangle size={15} style={{ color: "var(--st-deg)", flexShrink: 0 }} />
-              <span>{t.home.activeAlertTitle} ({activeAlerts.length})</span>
-            </div>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-              {activeAlerts.slice(0, 4).map((inc) => (
+      {/* Scheme A: Unified Positioning + Active Official Incidents + Search/Anomaly Bar */}
+      <section className="st-bar-banner">
+        <div className="st-bar-left">
+          <div className="st-bar-title-block">
+            <h1 className="st-bar-h1">{t.home.h1}</h1>
+            <p className="st-bar-sub">{t.home.sub}</p>
+          </div>
+          <div className="st-bar-alerts">
+            {activeAlerts.length > 0 ? (
+              activeAlerts.slice(0, 2).map((inc) => (
                 <a
                   key={inc.id}
-                  href={localizePath(inc.is_indexable ? `/incident/${inc.service_slug}/${inc.id}/` : `/status/${inc.service_slug}/`, locale)}
+                  href={localizePath(
+                    inc.is_indexable
+                      ? `/incident/${inc.service_slug}/${inc.id}/`
+                      : `/status/${inc.service_slug}/`,
+                    locale,
+                  )}
                   className="st-alert-chip"
                 >
                   <span className="st-dot" data-status="degraded" />
                   <strong>{inc.service_name || inc.service_slug}</strong>
-                  <span style={{ color: "var(--text-muted)", maxWidth: 260, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                    {inc.title}
+                  <span className="st-alert-chip-title">{inc.title}</span>
+                  <span className="st-alert-chip-tag">
+                    {t.lifecycle[inc.status as IncidentLifecycle] || inc.status}
                   </span>
                 </a>
-              ))}
-            </div>
-          </>
-        ) : (
-          <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, fontWeight: 500 }}>
-            <CheckCircle2 size={15} style={{ color: "var(--st-op)" }} />
-            <span>{t.home.allOperational}</span>
+              ))
+            ) : (
+              <span className="st-ok-pill">
+                <CheckCircle2 size={14} />
+                <span>{t.home.allOperational}</span>
+              </span>
+            )}
           </div>
-        )}
-      </div>
+        </div>
 
-      <div className="st-toolbar">
-        <div className="st-pills">
-          <button
-            type="button"
-            className="st-pill"
-            data-active={!onlyIssues ? "true" : undefined}
-            onClick={() => setOnlyIssues(false)}
-          >
-            {t.categories.all} ({stats.total})
-          </button>
+        <div className="st-bar-right">
+          <div className="st-search-wrap" style={{ position: "relative", display: "inline-flex", alignItems: "center" }}>
+            <Search
+              size={14}
+              style={{ position: "absolute", left: 9, color: "var(--text-dim)", pointerEvents: "none" }}
+            />
+            <input
+              type="search"
+              className="st-input"
+              style={{ paddingLeft: 28 }}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t.home.searchPlaceholder}
+              aria-label={t.home.searchPlaceholder}
+            />
+          </div>
           <button
             type="button"
             className="st-pill"
             data-active={onlyIssues ? "true" : undefined}
-            onClick={() => setOnlyIssues(true)}
+            aria-pressed={onlyIssues}
+            onClick={() => setOnlyIssues((v) => !v)}
           >
-            {t.home.issuesCount} ({stats.issues})
+            <span className="st-dot" data-status="degraded" />
+            <span>{t.home.onlyIssues}</span>
           </button>
         </div>
-        <div style={{ position: "relative", display: "inline-flex", alignItems: "center" }}>
-          <Search size={14} style={{ position: "absolute", left: 9, color: "var(--text-dim)", pointerEvents: "none" }} />
-          <input
-            type="search"
-            className="st-input"
-            style={{ paddingLeft: 28 }}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t.home.searchPlaceholder}
-            aria-label={t.home.searchPlaceholder}
-          />
-        </div>
-      </div>
+      </section>
 
-      <div className="st-split-board">
-        <div className="st-board-col">
-          {renderDomainPanel("ai")}
-          {renderDomainPanel("dev")}
+      {/* Scheme A: 12-Column Modular Grid (8 Left / 4 Right) */}
+      <div className="st-modular-grid">
+        <div className="st-mod-left">
+          <div className="st-cat-top-row">
+            {renderCategoryPanel("ai")}
+            <div className="st-cat-stack">
+              {renderCategoryPanel("cloud")}
+              {renderCategoryPanel("collab")}
+            </div>
+          </div>
+          {renderCategoryPanel("dev", true)}
         </div>
-        <div className="st-board-col">
-          {renderDomainPanel("cloud")}
-          {renderDomainPanel("collab")}
 
+        <aside className="st-mod-right">
+          {/* 90-Day SLA & MTTR Summary + Quick Compare */}
           <section className="st-panel">
             <div className="st-panel-head">
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                <Rss size={13} style={{ color: "var(--st-deg)" }} />
-                <span>{t.home.recentIncidents}</span>
-              </span>
-              <div className="st-panel-head-right">
-                <a className="st-feed-link" href={feedHref("rss", locale)} data-umami-event="copy_feed">RSS</a>
-                <a className="st-feed-link" href={feedHref("atom", locale)} data-umami-event="copy_feed">Atom</a>
+              <span className="st-panel-title-wrap">{t.home.slaSummaryTitle}</span>
+              <span className="st-panel-meta">90d</span>
+            </div>
+            <div className="st-summary-grid">
+              <div className="st-summary-tile">
+                <div className="st-summary-lbl">{t.home.avgUptime90d}</div>
+                <div className="st-summary-val">{summary.avgUptime.toFixed(2)}%</div>
               </div>
+              <div className="st-summary-tile">
+                <div className="st-summary-lbl">{t.home.avgMttr90d}</div>
+                <div className="st-summary-val">
+                  {summary.avgMttr > 0 ? formatDuration(summary.avgMttr) : "—"}
+                </div>
+              </div>
+              <div className="st-summary-tile">
+                <div className="st-summary-lbl">{t.home.archived90d}</div>
+                <div className="st-summary-val">{summary.totalInc90}</div>
+              </div>
+            </div>
+            <a
+              href={`${localizePath("/compare/", locale)}?services=openai,anthropic,gcp-gemini`}
+              className="st-compare-banner"
+            >
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}>
+                <ArrowLeftRight size={14} />
+                <span>{t.home.quickCompareLabel}</span>
+              </span>
+              <ArrowRight size={14} />
+            </a>
+          </section>
+
+          {/* Recent Archived Incidents & Official RSS Stream */}
+          <section className="st-panel">
+            <div className="st-panel-head">
+              <span className="st-panel-title-wrap">{t.home.recentIncidents}</span>
+              <span className="st-panel-meta">{Math.min(initialIncidents.length, 6)}</span>
             </div>
             <div className="st-incident-stream">
               {initialIncidents.length === 0 ? (
                 <p style={{ margin: 0, color: "var(--text-muted)", fontSize: 12.5 }}>{t.home.noIncidents}</p>
               ) : (
-                initialIncidents.slice(0, 10).map((inc) => (
-                  <div key={inc.id} className="st-incident-item">
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 3 }}>
-                      <a
-                        href={localizePath(`/status/${inc.service_slug}/`, locale)}
-                        style={{ fontWeight: 700, fontSize: 12.5 }}
-                      >
-                        {inc.service_name || inc.service_slug}
-                      </a>
-                      <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                initialIncidents.slice(0, 6).map((inc) => (
+                  <article key={inc.id} className="st-incident-item">
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: 8,
+                        marginBottom: 3,
+                      }}
+                    >
+                      <div style={{ display: "inline-flex", alignItems: "center", gap: 6, minWidth: 0 }}>
+                        <a
+                          href={localizePath(`/status/${inc.service_slug}/`, locale)}
+                          style={{ fontWeight: 650, fontSize: 12.5 }}
+                        >
+                          {inc.service_name || inc.service_slug}
+                        </a>
                         <ImpactBadge impact={inc.impact} locale={locale} />
-                        <span className="mono" style={{ fontSize: 11.5, color: "var(--text-dim)" }}>
-                          {inc.started_at.slice(0, 10)} · {formatDuration(inc.duration_minutes)}
-                        </span>
                       </div>
+                      <span className="mono" style={{ fontSize: 11, color: "var(--text-dim)", flexShrink: 0 }}>
+                        {inc.status === "resolved" || inc.status === "postmortem"
+                          ? formatDuration(inc.duration_minutes)
+                          : t.incident.ongoing}
+                      </span>
                     </div>
                     <a
-                      href={localizePath(inc.is_indexable ? `/incident/${inc.service_slug}/${inc.id}/` : `/incident/?id=${inc.id}`, locale)}
-                      style={{ display: "block", fontSize: 12.5, fontWeight: 500, color: "var(--text)" }}
+                      href={localizePath(
+                        inc.is_indexable
+                          ? `/incident/${inc.service_slug}/${inc.id}/`
+                          : `/incident/?id=${inc.id}`,
+                        locale,
+                      )}
+                      style={{
+                        display: "block",
+                        fontSize: 12,
+                        color: "var(--text-muted)",
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        whiteSpace: "nowrap",
+                      }}
                     >
                       {inc.title}
                     </a>
-                    {inc.summary && (
-                      <p style={{ margin: "3px 0 0", fontSize: 12, color: "var(--text-muted)", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
-                        {inc.summary}
-                      </p>
-                    )}
-                  </div>
+                  </article>
                 ))
               )}
             </div>
           </section>
-        </div>
+
+          {/* Machine-Readable Feeds & Read-Only MCP */}
+          <section className="st-panel">
+            <div className="st-panel-head">
+              <span className="st-panel-title-wrap">{t.home.feedsAndMcpTitle}</span>
+              <span className="st-panel-meta">{t.home.publicNoAuth}</span>
+            </div>
+            <div className="st-feeds-grid">
+              <a className="st-endpoint-btn" href={feedHref("rss", locale)} data-umami-event="copy_feed">
+                /rss.xml
+              </a>
+              <a className="st-endpoint-btn" href={feedHref("atom", locale)} data-umami-event="copy_feed">
+                /atom.xml
+              </a>
+              <a className="st-endpoint-btn is-primary" href={localizePath("/mcp-guide/", locale)}>
+                POST /mcp
+              </a>
+            </div>
+          </section>
+        </aside>
       </div>
     </div>
   );

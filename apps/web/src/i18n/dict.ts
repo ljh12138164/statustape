@@ -45,6 +45,14 @@ export interface DictEntry {
     operationalCount: string;
     issuesCount: string;
     unknownCount: string;
+    onlyIssues: string;
+    slaSummaryTitle: string;
+    avgUptime90d: string;
+    avgMttr90d: string;
+    archived90d: string;
+    quickCompareLabel: string;
+    feedsAndMcpTitle: string;
+    publicNoAuth: string;
   };
   detail: {
     backOverview: string;
@@ -192,6 +200,14 @@ export const DICT: Record<SupportedLocale, DictEntry> = {
       operationalCount: "Operational",
       issuesCount: "Disrupted",
       unknownCount: "Delayed",
+      onlyIssues: "Issues only",
+      slaSummaryTitle: "90-Day SLA & MTTR Summary",
+      avgUptime90d: "Avg 90d Uptime",
+      avgMttr90d: "Avg MTTR",
+      archived90d: "90d Incidents",
+      quickCompareLabel: "OpenAI vs Claude vs Gemini",
+      feedsAndMcpTitle: "Feeds & Read-Only MCP",
+      publicNoAuth: "Public · No auth",
     },
     detail: {
       backOverview: "All Services",
@@ -337,6 +353,14 @@ export const DICT: Record<SupportedLocale, DictEntry> = {
       operationalCount: "正常运行",
       issuesCount: "存在异常",
       unknownCount: "检查延迟",
+      onlyIssues: "仅看异常",
+      slaSummaryTitle: "90 天 SLA 与 MTTR 速览",
+      avgUptime90d: "全网平均可用率",
+      avgMttr90d: "平均恢复 MTTR",
+      archived90d: "近 90 天归档",
+      quickCompareLabel: "OpenAI vs Claude vs Gemini 横向对比",
+      feedsAndMcpTitle: "订阅与只读接口",
+      publicNoAuth: "无鉴权公开访问",
     },
     detail: {
       backOverview: "返回全部服务",
@@ -482,6 +506,14 @@ export const DICT: Record<SupportedLocale, DictEntry> = {
       operationalCount: "Работают",
       issuesCount: "Сбои",
       unknownCount: "Задержка",
+      onlyIssues: "Только сбои",
+      slaSummaryTitle: "Сводка SLA и MTTR за 90 дней",
+      avgUptime90d: "Средний SLA",
+      avgMttr90d: "Средний MTTR",
+      archived90d: "Инцидентов (90д)",
+      quickCompareLabel: "OpenAI vs Claude vs Gemini",
+      feedsAndMcpTitle: "Ленты и MCP (чтение)",
+      publicNoAuth: "Открыто без ключа",
     },
     detail: {
       backOverview: "Все сервисы",
@@ -627,6 +659,14 @@ export const DICT: Record<SupportedLocale, DictEntry> = {
       operationalCount: "正常",
       issuesCount: "障害・低下",
       unknownCount: "確認遅延",
+      onlyIssues: "異常のみ",
+      slaSummaryTitle: "90日 SLA・MTTR サマリー",
+      avgUptime90d: "平均稼働率",
+      avgMttr90d: "平均復旧 MTTR",
+      archived90d: "90日障害件数",
+      quickCompareLabel: "OpenAI vs Claude vs Gemini 比較",
+      feedsAndMcpTitle: "フィード・読取専用 MCP",
+      publicNoAuth: "認証不要・公開",
     },
     detail: {
       backOverview: "一覧へ戻る",
@@ -772,6 +812,14 @@ export const DICT: Record<SupportedLocale, DictEntry> = {
       operationalCount: "정상",
       issuesCount: "장애/저하",
       unknownCount: "지연",
+      onlyIssues: "이상만 보기",
+      slaSummaryTitle: "90일 SLA 및 MTTR 요약",
+      avgUptime90d: "평균 가동률",
+      avgMttr90d: "평균 복구 MTTR",
+      archived90d: "90일 장애 기록",
+      quickCompareLabel: "OpenAI vs Claude vs Gemini 비교",
+      feedsAndMcpTitle: "피드 및 읽기 전용 MCP",
+      publicNoAuth: "인증 불필요 공개",
     },
     detail: {
       backOverview: "전체 서비스",
@@ -917,6 +965,14 @@ export const DICT: Record<SupportedLocale, DictEntry> = {
       operationalCount: "Operativos",
       issuesCount: "Con incidencias",
       unknownCount: "Retrasados",
+      onlyIssues: "Solo incidencias",
+      slaSummaryTitle: "Resumen SLA y MTTR (90 días)",
+      avgUptime90d: "SLA medio 90d",
+      avgMttr90d: "MTTR medio",
+      archived90d: "Incidencias 90d",
+      quickCompareLabel: "Comparar OpenAI vs Claude vs Gemini",
+      feedsAndMcpTitle: "Feeds y MCP solo lectura",
+      publicNoAuth: "Público · Sin clave",
     },
     detail: {
       backOverview: "Todos los servicios",
@@ -1062,6 +1118,14 @@ export const DICT: Record<SupportedLocale, DictEntry> = {
       operationalCount: "Normal",
       issuesCount: "Gestört",
       unknownCount: "Verzögert",
+      onlyIssues: "Nur Störungen",
+      slaSummaryTitle: "90-Tage-SLA & MTTR Überblick",
+      avgUptime90d: "Ø 90T-Verfügbarkeit",
+      avgMttr90d: "Ø MTTR",
+      archived90d: "90T-Vorfälle",
+      quickCompareLabel: "OpenAI vs Claude vs Gemini",
+      feedsAndMcpTitle: "Feeds & Read-Only MCP",
+      publicNoAuth: "Öffentlich · Ohne Auth",
     },
     detail: {
       backOverview: "Alle Dienste",

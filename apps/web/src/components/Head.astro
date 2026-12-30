@@ -75,7 +75,7 @@ const schemas = jsonLd
 >
   (function () {
     try {
-      var savedTheme = localStorage.getItem("statustape-theme") || "dark";
+      var savedTheme = localStorage.getItem("statustape-theme") || "light";
       var dark =
         savedTheme === "dark" ||
         (savedTheme === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);

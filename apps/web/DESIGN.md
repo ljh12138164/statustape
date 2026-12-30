@@ -1,34 +1,32 @@
 # StatusTape Design System (`DESIGN.md`)
 
-- **World**: Concourse Split-Board (`signals-instruments-split-flap-concourse`, `seed:2d4b65f70664ef78`) + Inline 24-Day Uptime Telemetry
-- **Mode**: Operate (developer 3-second outage triage & 90-day SLA/MTTR lookup)
-- **Themes**: Dark-first low-glare graphite (`data-theme="dark"` default) + Anodized-aluminum light (`data-theme="light"`) + System auto
+- **World**: Modular Studio Telemetry (Stitch Scheme A, `projects/6957892148014722762`, sibling visual family to FreeTape)
+- **Mode**: Operate (developer 3-second outage triage, 24-day pulse scan, and 90-day SLA/MTTR lookup)
+- **Themes**: Light-first architectural dot-grid studio (`data-theme="light"` default) + Low-glare dark dot-grid (`data-theme="dark"`) + System auto
 
 ## Color Tokens
 
-| Role | Dark (`[data-theme="dark"]`) | Light (`:root`) |
+| Role | Light (`:root`, default) | Dark (`[data-theme="dark"]`) |
 |---|---|---|
-| Ground (`--bg`) | `#11151c` | `#e6ebf1` |
-| Surface (`--surface`) | `#0a0d12` | `#ffffff` |
-| Subtle Header (`--surface-subtle`) | `#161c26` | `#f1f4f8` |
-| Hover (`--surface-hover`) | `#1b2330` | `#eef2f7` |
-| Hairline Border (`--border`) | `#242d3b` | `#cbd5e1` |
-| Header Bar (`--header-bg`) | `#0a0d12` | `#18202c` |
-| Brand Mark (`--brand-bg`) | `#f59e0b` | `#f59e0b` |
-| Primary Ink (`--text`) | `#eef2f6` | `#111827` |
-| Operational (`--st-op` / `--st-op-bar`) | `#34d399` / `#22c55e` | `#15803d` / `#16a34a` |
-| Degraded (`--st-deg` / `--st-deg-bar`) | `#fbbf24` / `#f59e0b` | `#b45309` / `#d97706` |
-| Major Outage (`--st-maj` / `--st-maj-bar`) | `#f87171` / `#ef4444` | `#b91c1c` / `#dc2626` |
+| Canvas Ground (`--bg` / `--bg-dot`) | `#F5F7FA` / `#CBD5E1` (18px dot grid) | `#0E131B` / `#1E293B` (18px dot grid) |
+| Surface (`--surface`) | `#FFFFFF` | `#141B26` |
+| Subtle Surface (`--surface-subtle`) | `#F8FAFC` | `#192231` |
+| Hairline Border (`--border`) | `#E2E8F0` | `#243042` |
+| Primary Ink (`--text`) | `#0F172A` | `#F1F5F9` |
+| Accent / Active Pill (`--accent`) | `#0F172A` | `#F1F5F9` |
+| Cobalt Action (`--cobalt` / `--cobalt-bg`) | `#1D4ED8` / `#EFF6FF` | `#60A5FA` / `rgba(59,130,246,0.14)` |
+| Operational (`--st-op` / `--st-op-bar`) | `#065F46` / `#059669` | `#34D399` / `#10B981` |
+| Degraded (`--st-deg` / `--st-deg-bar`) | `#92400E` / `#D97706` | `#FBBF24` / `#F59E0B` |
+| Major Outage (`--st-maj` / `--st-maj-bar`) | `#B91C1C` / `#DC2626` | `#F87171` / `#EF4444` |
 
 ## Typography & Geometry
-- **UI Sans**: Self-hosted `@fontsource/inter` (Latin + Cyrillic) + cross-OS CJK fallback (`PingFang SC`, `Hiragino Sans GB`, `Microsoft YaHei`, `Noto Sans CJK/JP/KR`).
-- **Tabular Data**: Self-hosted `@fontsource/jetbrains-mono` with `font-variant-numeric: tabular-nums` on all uptime percentages, MTTR, incident counts, and timestamps.
-- **Corners**: Crisp `4px` architectural radii on panels, buttons, inputs, and alerts; full pill (`999px`) reserved strictly for status/impact badges.
+- **UI Sans**: Self-hosted `@fontsource/inter` (Latin + Cyrillic) + cross-OS CJK fallback.
+- **Tabular Data**: Self-hosted `@fontsource/jetbrains-mono` with `font-variant-numeric: tabular-nums` on all SLA percentages, MTTR, incident counts, and domain chips.
+- **Corners**: `12px` (`--radius-xl`) on floating topbar, modular panels, and footer; `8px` (`--radius`) on inputs, buttons, and alert chips; `4px` (`--radius-sm`) on compact status badges.
 
 ## Layout & Signature Telemetry
-- **Full-Width Shell**: `max-width: 1320px`, zero left sidebar rail; sticky `54px` Concourse topbar with amber `ST` mark, navigation, live `operational/total` counter, Radix `LocaleSwitcher`, and 3-mode `ThemeToggle`.
-- **62/38 Asymmetric Split-Board (`/`)**:
-  - Left column (`1.52fr`): `AI & Models` (7) + `Dev Infra` (12).
-  - Right column (`1fr`): `Cloud` (2) + `Payments & Collab` (5) + `Recent Incident & RSS Stream` (latest cross-provider RSS/API incidents with `RSS` / `Atom` links).
-- **Pixel-Locked Service Row**: `grid-template-columns: minmax(110px, 1fr) 86px 60px auto` — `[status dot + name] | [24-day vertical uptime bar strip] | [right-aligned tabular 90d %] | [localized status pill]`. Fixed `60px` percentage track prevents `100.00%` from shifting adjacent uptime bars.
-- **Craft Rules**: Full `1px` borders on alerts (no one-sided colored stripes), no eyebrow kickers, no nested boxed cards, Radix UI for all selects/dropdowns.
+- **Floating Studio Shell**: `max-width: 1440px`, sticky `56px` rounded-xl white topbar with 4-bar StatusTape SVG mark, `status.ljhboard.cn` chip, solid-ink active nav pill, live status pill, Radix `LocaleSwitcher`, and 3-mode `ThemeToggle`.
+- **Unified Positioning & Alert Bar**: Single modular card combining `<h1>` + subtitle, inline amber active outage chips (or green all-operational pill), search box, and `Issues only` toggle.
+- **12-Column Modular Grid (`8fr / 4fr`)**:
+  - Left 8 columns: Top 2-col row (`AI & Models` │ `Cloud` + `Payments & Collab`) + bottom full-width `Dev Infra` 2-col matrix with 3-state bar legend.
+  - Right 4 columns: Dynamic 90-day SLA/MTTR summary card + cobalt Quick Compare CTA, recent cross-provider RSS incidents, and 3-button Feeds & Read-Only MCP card (`/rss.xml`, `/atom.xml`, `POST /mcp`).

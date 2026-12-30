@@ -17,11 +17,11 @@ function applyTheme(mode: ThemeMode) {
 }
 
 export function ThemeToggle({ ariaLabel, labels }: Props) {
-  const [mode, setMode] = useState<ThemeMode>("dark");
+  const [mode, setMode] = useState<ThemeMode>("light");
 
   useEffect(() => {
     try {
-      const saved = (localStorage.getItem("statustape-theme") as ThemeMode | null) || "dark";
+      const saved = (localStorage.getItem("statustape-theme") as ThemeMode | null) || "light";
       setMode(saved);
       applyTheme(saved);
     } catch {

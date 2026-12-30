@@ -61,42 +61,52 @@ const htmlLang = LOCALE_CONFIGS[locale].htmlLang;
     />
   </head>
   <body>
-    <header class="st-topbar">
-      <div style="display:flex;align-items:center;gap:16px;min-width:0;">
-        <a class="st-brand" href={localizePath("/", locale)}>
-          <span class="st-brand-mark">ST</span>
-          <span>{t.brand}</span>
-        </a>
-        <nav class="st-nav" aria-label="Main navigation">
-          <a class="st-nav-link" href={localizePath("/", locale)} data-active={activeNav === "overview" ? "true" : undefined}>
-            {t.nav.overview}
+    <div class="st-shell">
+      <header class="st-topbar">
+        <div class="st-topbar-left">
+          <a class="st-brand" href={localizePath("/", locale)}>
+            <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+              <rect x="1" y="1" width="24" height="24" rx="6" class="st-mark-bg" />
+              <rect x="5.5" y="7" width="3" height="12" rx="1" fill="#10B981" />
+              <rect x="10" y="7" width="3" height="12" rx="1" fill="#10B981" />
+              <rect x="14.5" y="10" width="3" height="9" rx="1" fill="#F59E0B" />
+              <rect x="19" y="7" width="1.5" height="12" rx="0.75" fill="#94A3B8" />
+            </svg>
+            <span class="st-brand-name">{t.brand}</span>
+            <span class="st-domain-chip mono">status.ljhboard.cn</span>
           </a>
-          <a class="st-nav-link" href={localizePath("/rankings/", locale)} data-active={activeNav === "rankings" ? "true" : undefined}>
-            {t.nav.rankings}
-          </a>
-          <a class="st-nav-link" href={localizePath("/compare/", locale)} data-active={activeNav === "compare" ? "true" : undefined}>
-            {t.nav.compare}
-          </a>
-          <a class="st-nav-link" href={localizePath("/mcp-guide/", locale)} data-active={activeNav === "mcp" ? "true" : undefined}>
-            {t.nav.mcp}
-          </a>
-          <a class="st-nav-link" href={localizePath("/about/", locale)} data-active={activeNav === "about" ? "true" : undefined}>
-            {t.nav.about}
-          </a>
-        </nav>
-      </div>
-      <div class="st-topbar-right">
-        <span class="st-live-counter" data-live-counter>26/26</span>
-        <LocaleSwitcher client:load locale={locale} strippedPath={strippedPath} label={t.nav.langLabel} />
-        <ThemeToggle
-          client:load
-          ariaLabel={t.nav.themeAria}
-          labels={{ light: t.nav.themeLight, system: t.nav.themeSystem, dark: t.nav.themeDark }}
-        />
-      </div>
-    </header>
+          <nav class="st-nav" aria-label="Main navigation">
+            <a class="st-nav-link" href={localizePath("/", locale)} data-active={activeNav === "overview" ? "true" : undefined}>
+              {t.nav.overview}
+            </a>
+            <a class="st-nav-link" href={localizePath("/rankings/", locale)} data-active={activeNav === "rankings" ? "true" : undefined}>
+              {t.nav.rankings}
+            </a>
+            <a class="st-nav-link" href={localizePath("/compare/", locale)} data-active={activeNav === "compare" ? "true" : undefined}>
+              {t.nav.compare}
+            </a>
+            <a class="st-nav-link" href={localizePath("/mcp-guide/", locale)} data-active={activeNav === "mcp" ? "true" : undefined}>
+              {t.nav.mcp}
+            </a>
+            <a class="st-nav-link" href={localizePath("/about/", locale)} data-active={activeNav === "about" ? "true" : undefined}>
+              {t.nav.about}
+            </a>
+          </nav>
+        </div>
+        <div class="st-topbar-right">
+          <span class="st-live-counter" data-live-counter-wrap>
+            <span class="st-dot" data-status="operational" data-live-dot></span>
+            <span data-live-counter>26/26</span>
+          </span>
+          <LocaleSwitcher client:load locale={locale} strippedPath={strippedPath} label={t.nav.langLabel} />
+          <ThemeToggle
+            client:load
+            ariaLabel={t.nav.themeAria}
+            labels={{ light: t.nav.themeLight, system: t.nav.themeSystem, dark: t.nav.themeDark }}
+          />
+        </div>
+      </header>
 
-    <div class="st-main-wrap">
       <main class="st-main">
         <slot />
       </main>
@@ -123,8 +133,12 @@ const htmlLang = LOCALE_CONFIGS[locale].htmlLang;
           .then(function (snap) {
             if (!snap || typeof snap.total_services !== "number") return;
             var el = document.querySelector("[data-live-counter]");
+            var dot = document.querySelector("[data-live-dot]");
             if (el) {
               el.textContent = snap.operational + "/" + snap.total_services + (snap.degraded_or_down > 0 ? " · " + snap.degraded_or_down + "!" : "");
+            }
+            if (dot && snap.degraded_or_down > 0) {
+              dot.setAttribute("data-status", "degraded");
             }
           })
           .catch(function () {});
