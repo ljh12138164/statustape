@@ -163,7 +163,7 @@ func mcpTools() []map[string]any {
 	return []map[string]any{
 		{
 			"name":        "get_service_status",
-			"description": "Return current official status, affected components, and active incidents for a tracked service (e.g. openai, anthropic, cursor, github, cloudflare, aws, stripe).",
+			"description": "Check real-time official operational status, affected components, and active incidents for 26 tracked AI and developer infrastructure providers (openai, anthropic, gcp-gemini, cursor, xai, github, cloudflare, aws, stripe, supabase, render, vercel, etc.). Use to verify whether HTTP 529/503/522 errors are official outages. Returns overall_status, uptime_30d_pct, uptime_90d_pct, mttr_minutes_90d, and ISO timestamp. Read-only; does not check local network routing or API billing quotas.",
 			"inputSchema": map[string]any{
 				"type": "object",
 				"properties": map[string]any{
@@ -174,7 +174,7 @@ func mcpTools() []map[string]any {
 		},
 		{
 			"name":        "list_recent_incidents",
-			"description": "List recent archived incidents filtered by service, category (ai|dev|cloud|collab), days, or min_impact.",
+			"description": "List archived official outage and degradation incidents filtered by service_slug, category (ai|dev|cloud|collab), days (1-365), or min_impact (none|minor|major|critical). Returns incident id, service_slug, title, impact, status, duration_minutes, started_at, and canonical archive URL. Read-only; for developer free-tier quota cuts use FreeTape (free.ljhboard.cn).",
 			"inputSchema": map[string]any{
 				"type": "object",
 				"properties": map[string]any{
@@ -187,7 +187,7 @@ func mcpTools() []map[string]any {
 		},
 		{
 			"name":        "compare_sla_rankings",
-			"description": "Compare 30/90/365-day uptime %, outage counts, downtime minutes, and median MTTR across services.",
+			"description": "Compare 30/90/365-day uptime percentage (uptime_pct), outage count, total downtime_minutes, and median MTTR (mttr_minutes) across tracked AI and developer infrastructure providers. Read-only; does not compare API token pricing (use CloudTape at cloud.ljhboard.cn).",
 			"inputSchema": map[string]any{
 				"type": "object",
 				"properties": map[string]any{

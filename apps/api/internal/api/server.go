@@ -313,7 +313,16 @@ func (s *Server) handleLocaleSitemap(w http.ResponseWriter, r *http.Request, loc
 		prefix = "/" + locale
 	}
 	nowStr := time.Now().UTC().Format("2006-01-02")
-	staticPaths := []string{"/", "/rankings/", "/compare/", "/mcp-guide/", "/about/"}
+	staticPaths := []string{
+		"/",
+		"/rankings/",
+		"/compare/",
+		"/errors/claude-529-overloaded/",
+		"/errors/openai-429-rate-limit/",
+		"/errors/cloudflare-520-522-524/",
+		"/mcp-guide/",
+		"/about/",
+	}
 
 	var b strings.Builder
 	b.WriteString(`<?xml version="1.0" encoding="UTF-8"?>` + "\n")

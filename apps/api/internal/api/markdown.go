@@ -105,6 +105,22 @@ func (s *Server) tryServeMarkdown(w http.ResponseWriter, r *http.Request, explic
 		writeMarkdown(w, origin+prefix+"/rankings/", b.String())
 		return true
 
+	case strings.HasPrefix(clean, "errors/"):
+		slug := strings.TrimPrefix(clean, "errors/")
+		var body string
+		switch slug {
+		case "claude-529-overloaded":
+			body = "# Claude 529 Overloaded Error: Fix, 529 vs 429 & Live Status\n\nHTTP 529 (overloaded_error) means global Anthropic server saturation and does NOT count against personal quota. HTTP 429 (rate_limit_error) is a personal RPM/TPM or spend limit.\n\n- Check live status: " + origin + prefix + "/status/anthropic/\n- Curl probe: `curl -sS https://status.anthropic.com/api/v2/status.json`\n- Claude Code mitigation: `claude --fallback-model claude-sonnet-4-5`\n"
+		case "openai-429-rate-limit":
+			body = "# OpenAI API 429 & 500 Errors: Rate Limit vs Insufficient Quota vs Outage\n\n429 rate_limit_exceeded is temporary RPM/TPM throttling; 429 insufficient_quota means $0 prepaid API balance; 500/503 indicates an OpenAI server incident.\n\n- Check live status: " + origin + prefix + "/status/openai/\n"
+		case "cloudflare-520-522-524":
+			body = "# Cloudflare 520, 522 & 524 Errors: Origin vs Edge Curl Debug\n\n520 = invalid/empty origin response; 522 = origin TCP timeout (15s); 524 = origin HTTP response exceeded 100s.\n\n- Check live status: " + origin + prefix + "/status/cloudflare/\n"
+		default:
+			return false
+		}
+		writeMarkdown(w, origin+prefix+"/errors/"+slug+"/", body)
+		return true
+
 	case clean == "compare" || clean == "about" || clean == "mcp-guide":
 		body := fmt.Sprintf("# StatusTape — %s\n\nSee %s%s/%s/ or %s/llms.txt for live API and MCP documentation.\n",
 			strings.ToUpper(clean), origin, prefix, clean, origin)

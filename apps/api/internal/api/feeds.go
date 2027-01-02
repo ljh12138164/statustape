@@ -165,6 +165,9 @@ func (s *Server) handleLLMsTxt(w http.ResponseWriter, r *http.Request) {
 	b.WriteString(fmt.Sprintf("- [Global Status Overview](%s/)\n", origin))
 	b.WriteString(fmt.Sprintf("- [SLA & MTTR Rankings](%s/rankings/)\n", origin))
 	b.WriteString(fmt.Sprintf("- [Side-by-Side Service Compare](%s/compare/)\n", origin))
+	b.WriteString(fmt.Sprintf("- [Claude 529 Overloaded vs 429 Diagnostics](%s/errors/claude-529-overloaded/)\n", origin))
+	b.WriteString(fmt.Sprintf("- [OpenAI 429 vs 500 Diagnostics](%s/errors/openai-429-rate-limit/)\n", origin))
+	b.WriteString(fmt.Sprintf("- [Cloudflare 520/522/524 Curl Diagnostics](%s/errors/cloudflare-520-522-524/)\n", origin))
 	b.WriteString(fmt.Sprintf("- [MCP & RSS Integration Guide](%s/mcp-guide/)\n", origin))
 	b.WriteString(fmt.Sprintf("- [About & Methodology](%s/about/)\n\n", origin))
 

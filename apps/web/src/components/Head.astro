@@ -16,29 +16,47 @@ interface Props {
   locale: SupportedLocale;
   strippedPath: string;
   noindex?: boolean;
+  dateModified?: string;
   jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
 }
 
-const { title, description, locale, strippedPath, noindex = false, jsonLd } = Astro.props;
+const { title, description, locale, strippedPath, noindex = false, dateModified, jsonLd } = Astro.props;
 const siteOrigin = (Astro.site?.toString() || "https://status.ljhboard.cn").replace(/\/+$/, "");
 const canonical = `${siteOrigin}${localizePath(strippedPath, locale)}`;
 const hreflangs = buildHreflangs(siteOrigin, strippedPath);
 const ogLocale = LOCALE_CONFIGS[locale].ogLocale;
 const umamiId = import.meta.env.PUBLIC_UMAMI_WEBSITE_ID as string | undefined;
+const validDateModified = dateModified && !Number.isNaN(Date.parse(dateModified)) ? dateModified : undefined;
 
 const orgSchema = {
   "@context": "https://schema.org",
   "@type": "Organization",
+  "@id": `${siteOrigin}/#organization`,
   name: "StatusTape",
   url: siteOrigin,
-  sameAs: ["https://free.ljhboard.cn", "https://cloud.ljhboard.cn", "https://price.ljhboard.cn"],
+  knowsAbout: [
+    "AI API Outage Monitoring",
+    "Cloud Infrastructure Uptime SLA",
+    "HTTP 529 Overloaded Diagnostics",
+    "Incident Archive",
+    "MTTR Rankings",
+  ],
+  sameAs: [
+    "https://software.ljhboard.cn",
+    "https://free.ljhboard.cn",
+    "https://cloud.ljhboard.cn",
+    "https://price.ljhboard.cn",
+    "https://crawl.ljhboard.cn",
+  ],
 };
 
-const schemas = jsonLd
-  ? Array.isArray(jsonLd)
-    ? [orgSchema, ...jsonLd]
-    : [orgSchema, jsonLd]
-  : [orgSchema];
+const rawSchemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+const schemas = [
+  orgSchema,
+  ...rawSchemas.map((node) =>
+    validDateModified && !("dateModified" in node) ? { ...node, dateModified: validDateModified } : node,
+  ),
+];
 ---
 
 <meta charset="utf-8" />

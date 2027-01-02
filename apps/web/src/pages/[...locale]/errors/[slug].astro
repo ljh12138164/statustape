@@ -1,0 +1,172 @@
+---
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { DICT } from "@/i18n/dict";
+import {
+  DEFAULT_LOCALE,
+  localizePath,
+  SUPPORTED_LOCALES,
+  type SupportedLocale,
+} from "@/i18n/locales";
+import {
+  ALL_ERROR_GUIDE_SLUGS,
+  ERROR_GUIDES,
+  type ErrorGuideSlug,
+} from "@/lib/errorGuides";
+
+export function getStaticPaths() {
+  return SUPPORTED_LOCALES.flatMap((locale) =>
+    ALL_ERROR_GUIDE_SLUGS.map((slug) => ({
+      params: {
+        locale: locale === DEFAULT_LOCALE ? undefined : locale,
+        slug,
+      },
+      props: { locale, slug },
+    })),
+  );
+}
+
+const { locale, slug } = Astro.props as { locale: SupportedLocale; slug: ErrorGuideSlug };
+const t = DICT[locale];
+const guide = ERROR_GUIDES[slug];
+const copy = guide.copy[locale];
+const siteOrigin = (Astro.site?.toString() || "https://status.ljhboard.cn").replace(/\/+$/, "");
+const verifiedDate = new Date().toISOString().slice(0, 10);
+const isZH = locale === "zh";
+const isRU = locale === "ru";
+
+const freePrefix = locale === "en" ? "" : `/${locale}`;
+const cloudPrefix = locale === "en" || locale === "ru" ? "" : `/${locale}`;
+
+const articleLd = {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  headline: copy.h1,
+  description: copy.description,
+  datePublished: "2027-01-02",
+  dateModified: verifiedDate,
+  mainEntityOfPage: `${siteOrigin}${localizePath(`/errors/${slug}/`, locale)}`,
+};
+
+const breadcrumbLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: t.brand, item: `${siteOrigin}${localizePath("/", locale)}` },
+    {
+      "@type": "ListItem",
+      position: 2,
+      name: guide.serviceName,
+      item: `${siteOrigin}${localizePath(`/status/${guide.serviceSlug}/`, locale)}`,
+    },
+    {
+      "@type": "ListItem",
+      position: 3,
+      name: copy.h1,
+      item: `${siteOrigin}${localizePath(`/errors/${slug}/`, locale)}`,
+    },
+  ],
+};
+
+const faqLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: [
+    { "@type": "Question", name: copy.faqQ1, acceptedAnswer: { "@type": "Answer", text: copy.faqA1 } },
+    { "@type": "Question", name: copy.faqQ2, acceptedAnswer: { "@type": "Answer", text: copy.faqA2 } },
+  ],
+};
+---
+
+<BaseLayout
+  title={copy.title}
+  description={copy.description}
+  locale={locale}
+  strippedPath={`/errors/${slug}/`}
+  activeNav="overview"
+  dateModified={verifiedDate}
+  jsonLd={[articleLd, breadcrumbLd, faqLd]}
+>
+  <article style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);padding:20px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+      <a href={localizePath(`/status/${guide.serviceSlug}/`, locale)} style="font-size:12.5px;color:var(--link);">
+        ← {guide.serviceName} {t.nav.overview}
+      </a>
+      <span class="mono" style="font-size:12px;color:var(--text-dim);">
+        Last Verified: {verifiedDate} · <span id="err-live-badge" data-slug={guide.serviceSlug}>checking live status…</span>
+      </span>
+    </div>
+
+    <h1 style="margin:0 0 10px;font-size:22px;line-height:1.3;">{copy.h1}</h1>
+    <p style="margin:0 0 16px;color:var(--text-muted);line-height:1.6;max-width:78ch;">{copy.directAnswer}</p>
+
+    <div style="overflow-x:auto;margin-bottom:18px;">
+      <table style="width:100%;border-collapse:collapse;font-size:13px;">
+        <thead>
+          <tr style="border-bottom:1px solid var(--border-strong);text-align:left;">
+            <th style="padding:8px;">{isZH ? "错误码" : isRU ? "Код ошибки" : "Error Code"}</th>
+            <th style="padding:8px;">{isZH ? "根因归属" : isRU ? "Причина" : "Root Cause Scope"}</th>
+            <th style="padding:8px;">{isZH ? "配额 / 计费影响" : isRU ? "Влияние на лимит" : "Quota / Billing Impact"}</th>
+            <th style="padding:8px;">{isZH ? "推荐处理动作" : isRU ? "Что делать" : "Recommended Action"}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {guide.rows.map((row) => (
+            <tr style="border-bottom:1px solid var(--border);">
+              <td class="mono" style="padding:8px;font-weight:600;white-space:nowrap;">{row.code}</td>
+              <td style="padding:8px;">{row.scope}</td>
+              <td style="padding:8px;">{row.billingImpact}</td>
+              <td style="padding:8px;">{row.action}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <h2 style="font-size:15px;margin:0 0 8px;">{isZH ? "1. 用 curl 验证是否为官方全局故障" : isRU ? "1. Проверка статуса через curl" : "1. Verify Official Status with curl"}</h2>
+    <pre class="mono" style="margin:0 0 16px;padding:12px;border-radius:8px;background:var(--surface-subtle);border:1px solid var(--border);overflow-x:auto;font-size:12.5px;"><code>{guide.curlCommand}</code></pre>
+
+    <h2 style="font-size:15px;margin:0 0 8px;">{isZH ? "2. 快速切换与重试配置" : isRU ? "2. Быстрый обход и fallback" : "2. Fallback & Mitigation Snippet"}</h2>
+    <pre class="mono" style="margin:0 0 18px;padding:12px;border-radius:8px;background:var(--surface-subtle);border:1px solid var(--border);overflow-x:auto;font-size:12.5px;"><code>{guide.fallbackSnippet}</code></pre>
+
+    <section style="margin-bottom:18px;padding:12px 14px;border-radius:8px;background:var(--surface-subtle);border:1px solid var(--border);">
+      <h2 style="font-size:14.5px;margin:0 0 8px;">{isZH ? "常见问答 (FAQ)" : "FAQ"}</h2>
+      <p style="margin:0 0 4px;font-weight:600;font-size:13.5px;">{copy.faqQ1}</p>
+      <p style="margin:0 0 10px;color:var(--text-muted);font-size:13px;">{copy.faqA1}</p>
+      <p style="margin:0 0 4px;font-weight:600;font-size:13.5px;">{copy.faqQ2}</p>
+      <p style="margin:0;color:var(--text-muted);font-size:13px;">{copy.faqA2}</p>
+    </section>
+
+    <div style="padding:12px 14px;border-radius:8px;background:var(--cobalt-bg);border:1px solid var(--cobalt-border);font-size:13px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+      <strong>{isZH ? "官方过载应急切换：" : isRU ? "Резервные варианты:" : "Need an immediate failover?"}</strong>
+      <a href={`https://free.ljhboard.cn${freePrefix}/ai-models/`} target="_blank" rel="noopener noreferrer" style="color:var(--link);text-decoration:underline;" data-umami-event="crosslink_click" data-umami-event-target="free">
+        {isZH ? "FreeTape 今日可用免费 LLM API →" : isRU ? "Бесплатные LLM API на FreeTape →" : "FreeTape Live Free LLM APIs →"}
+      </a>
+      <a href={`https://cloud.ljhboard.cn${cloudPrefix}/radar/`} target="_blank" rel="noopener noreferrer" style="color:var(--link);text-decoration:underline;" data-umami-event="crosslink_click" data-umami-event-target="cloud">
+        {isZH ? "CloudTape 多模型 API 单价 →" : "CloudTape Multi-Model API Rates →"}
+      </a>
+      {isZH && (
+        <a href="https://price.ljhboard.cn/products/claude-pro/" target="_blank" rel="noopener noreferrer" style="color:var(--link);text-decoration:underline;" data-umami-event="crosslink_click" data-umami-event-target="price">
+          PriceTape 查独享号实时库存 →
+        </a>
+      )}
+    </div>
+  </article>
+
+  <script is:inline>
+    (function () {
+      var el = document.getElementById("err-live-badge");
+      if (!el) return;
+      var slug = el.getAttribute("data-slug");
+      fetch("/api/v1/live-status.json")
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (!data || !data.services) return;
+          var found = data.services.find(function (s) { return s.slug === slug; });
+          if (found) {
+            el.textContent = "Live: " + found.overall_status + " (" + Number(found.uptime_30d || 100).toFixed(2) + "% 30d)";
+          }
+        })
+        .catch(function () {});
+    })();
+  </script>
+</BaseLayout>

@@ -31,6 +31,7 @@ interface Props {
   activeNav?: "overview" | "rankings" | "compare" | "mcp" | "about";
   activeServiceSlug?: string;
   noindex?: boolean;
+  dateModified?: string;
   jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
 }
 
@@ -41,6 +42,7 @@ const {
   strippedPath,
   activeNav = "overview",
   noindex = false,
+  dateModified,
   jsonLd,
 } = Astro.props;
 
@@ -57,6 +59,7 @@ const htmlLang = LOCALE_CONFIGS[locale].htmlLang;
       locale={locale}
       strippedPath={strippedPath}
       noindex={noindex}
+      dateModified={dateModified}
       jsonLd={jsonLd}
     />
   </head>

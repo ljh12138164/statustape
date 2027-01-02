@@ -1,6 +1,24 @@
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: Yandex
+User-agent: Baiduspider
+User-agent: Applebot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: DeepSeekBot
+Allow: /
+Disallow: /internal/
+Disallow: /api/
+Disallow: /mcp
+
 User-agent: *
 Allow: /
 Disallow: /internal/
 Disallow: /api/
+Disallow: /mcp
 
 Sitemap: https://status.ljhboard.cn/sitemap.xml
