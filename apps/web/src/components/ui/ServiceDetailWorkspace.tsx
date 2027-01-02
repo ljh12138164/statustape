@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, Copy, ExternalLink, Rss } from "lucide-react";
 import { DICT } from "@/i18n/dict";
 import { feedHref, localizePath, type SupportedLocale } from "@/i18n/locales";
@@ -24,6 +24,8 @@ export function ServiceDetailWorkspace({ locale, meta, initialDetail }: Props) {
   const [badgeMetric, setBadgeMetric] = useState<"status" | "uptime30d" | "uptime90d">("status");
   const [integTab, setIntegTab] = useState<"json" | "feishu" | "wecom" | "discord">("feishu");
   const [copiedKey, setCopiedKey] = useState<string>("");
+  const [liveMsg, setLiveMsg] = useState<string>("");
+  const integTabRefs = useRef<Partial<Record<"json" | "feishu" | "wecom" | "discord", HTMLButtonElement | null>>>({});
 
   useEffect(() => {
     let active = true;
@@ -64,9 +66,10 @@ export function ServiceDetailWorkspace({ locale, meta, initialDetail }: Props) {
     try {
       await navigator.clipboard.writeText(text);
       setCopiedKey(key);
+      setLiveMsg(isZh ? "已复制到剪贴板" : "Copied to clipboard");
       setTimeout(() => setCopiedKey((prev) => (prev === key ? "" : prev)), 1800);
     } catch {
-      // ignore
+      setLiveMsg(isZh ? "复制失败，请手动复制" : "Copy failed");
     }
   };
 
@@ -239,15 +242,17 @@ export function ServiceDetailWorkspace({ locale, meta, initialDetail }: Props) {
       </section>
 
       <section className="st-card">
+        <span className="sr-only" role="status" aria-live="polite">{liveMsg}</span>
         <h2 className="st-section-title">{isZh ? "实时状态徽章与免登录接入" : "Live SVG Badges & Zero-Login Integrations"}</h2>
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 10 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-            <img src={`/badge/${meta.slug}.svg${badgeQuery}`} alt={`${meta.name} status badge`} height={20} />
+            <img src={`/badge/${meta.slug}.svg${badgeQuery}`} alt={`${meta.name} status badge`} width={140} height={20} style={{ width: "auto", height: 20 }} />
             {(["status", "uptime30d", "uptime90d"] as const).map((m) => (
               <button
                 key={m}
                 type="button"
                 className="st-btn"
+                aria-pressed={badgeMetric === m}
                 style={badgeMetric === m ? { borderColor: "var(--accent)", fontWeight: 600 } : undefined}
                 onClick={() => setBadgeMetric(m)}
               >
@@ -257,20 +262,20 @@ export function ServiceDetailWorkspace({ locale, meta, initialDetail }: Props) {
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
             <button type="button" className="st-btn" onClick={() => copyText("md", badgeMarkdown)}>
-              {copiedKey === "md" ? <Check size={13} /> : <Copy size={13} />}
-              <span>Markdown</span>
+              {copiedKey === "md" ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
+              <span>{copiedKey === "md" ? t.detail.copiedBtn : "Markdown"}</span>
             </button>
             <button type="button" className="st-btn" onClick={() => copyText("html", badgeHtml)}>
-              {copiedKey === "html" ? <Check size={13} /> : <Copy size={13} />}
-              <span>HTML</span>
+              {copiedKey === "html" ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
+              <span>{copiedKey === "html" ? t.detail.copiedBtn : "HTML"}</span>
             </button>
             <button type="button" className="st-btn" onClick={() => copyText("svg", badgeUrl)}>
-              {copiedKey === "svg" ? <Check size={13} /> : <Copy size={13} />}
-              <span>SVG URL</span>
+              {copiedKey === "svg" ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
+              <span>{copiedKey === "svg" ? t.detail.copiedBtn : "SVG URL"}</span>
             </button>
           </div>
         </div>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 8 }}>
+        <div role="tablist" aria-label={isZh ? "接入方式" : "Integration format"} style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 8 }}>
           {(
             [
               ["feishu", isZh ? "飞书 Webhook" : "Feishu"],
@@ -278,13 +283,32 @@ export function ServiceDetailWorkspace({ locale, meta, initialDetail }: Props) {
               ["discord", "Discord"],
               ["json", "JSON API"],
             ] as const
-          ).map(([key, label]) => (
+          ).map(([key, label], idx, list) => (
             <button
               key={key}
+              ref={(el) => {
+                integTabRefs.current[key] = el;
+              }}
               type="button"
+              role="tab"
+              aria-selected={integTab === key}
+              tabIndex={integTab === key ? 0 : -1}
               className="st-btn"
               style={integTab === key ? { borderColor: "var(--accent)", fontWeight: 600 } : undefined}
               onClick={() => setIntegTab(key)}
+              onKeyDown={(e) => {
+                let nextIdx = -1;
+                if (e.key === "ArrowRight") nextIdx = (idx + 1) % list.length;
+                else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + list.length) % list.length;
+                else if (e.key === "Home") nextIdx = 0;
+                else if (e.key === "End") nextIdx = list.length - 1;
+                if (nextIdx >= 0) {
+                  e.preventDefault();
+                  const nextKey = list[nextIdx][0];
+                  setIntegTab(nextKey);
+                  integTabRefs.current[nextKey]?.focus();
+                }
+              }}
             >
               {label}
             </button>
@@ -299,7 +323,7 @@ export function ServiceDetailWorkspace({ locale, meta, initialDetail }: Props) {
             className="st-btn"
             onClick={() => copyText("integ", integrationSnippets[integTab])}
           >
-            {copiedKey === "integ" ? <Check size={13} /> : <Copy size={13} />}
+            {copiedKey === "integ" ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
             <span>{copiedKey === "integ" ? t.detail.copiedBtn : t.detail.copyBtn}</span>
           </button>
         </div>

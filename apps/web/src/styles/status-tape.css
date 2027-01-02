@@ -614,9 +614,11 @@ code, pre, .mono { font-family: var(--font-mono); font-variant-numeric: tabular-
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  transition: background 120ms ease, border-color 120ms ease;
+  touch-action: manipulation;
+  transition: background 120ms ease, border-color 120ms ease, transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 .st-pill:hover { background: var(--surface-subtle); color: var(--text); }
+.st-pill:active:not(:disabled) { transform: scale(0.97); }
 .st-pill[data-active="true"] {
   background: var(--st-deg-bg);
   color: var(--st-deg);
@@ -651,9 +653,11 @@ code, pre, .mono { font-family: var(--font-mono); font-variant-numeric: tabular-
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
-  transition: background 120ms ease;
+  touch-action: manipulation;
+  transition: background 120ms ease, transform 120ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 .st-btn:hover { background: var(--surface-subtle); }
+.st-btn:active:not(:disabled) { transform: scale(0.97); }
 
 /* Radix Select & DropdownMenu */
 .st-select-trigger {
@@ -746,7 +750,13 @@ code, pre, .mono { font-family: var(--font-mono); font-variant-numeric: tabular-
   background: var(--st-op-bar);
   min-width: 2px;
 }
-.st-bar:hover { filter: brightness(1.12); transform: scaleY(1.08); }
+@media (hover: hover) and (pointer: fine) {
+  .st-bar:hover { filter: brightness(1.12); transform: scaleY(1.08); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .st-btn, .st-pill { transition: none; }
+  .st-btn:active, .st-pill:active, .st-bar:hover { transform: none; }
+}
 .st-bar[data-level="minor"] { background: var(--st-deg-bar); }
 .st-bar[data-level="major"] { background: var(--st-part-bar); }
 .st-bar[data-level="critical"] { background: var(--st-maj-bar); }
