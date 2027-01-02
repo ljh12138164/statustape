@@ -65,6 +65,7 @@ func (a *AWSRSS) Fetch(ctx context.Context, svc config.ServiceConfig) (*model.Po
 	overall := model.StatusOperational
 	okFeeds := 0
 	lastHTTP := 0
+	usedFallback := false
 
 	for idx, spec := range curatedAWSFeeds {
 		if idx > 0 {
@@ -78,6 +79,9 @@ func (a *AWSRSS) Fetch(ctx context.Context, svc config.ServiceConfig) (*model.Po
 		if err != nil || resp.StatusCode != 200 {
 			if resp != nil {
 				lastHTTP = resp.StatusCode
+		if resp.ViaRelay == "cf_worker_fallback" {
+			usedFallback = true
+		}
 			}
 			components = append(components, model.Component{
 				ServiceSlug:  svc.Slug,
@@ -91,6 +95,9 @@ func (a *AWSRSS) Fetch(ctx context.Context, svc config.ServiceConfig) (*model.Po
 			continue
 		}
 		lastHTTP = resp.StatusCode
+		if resp.ViaRelay == "cf_worker_fallback" {
+			usedFallback = true
+		}
 
 		var doc rssDoc
 		if err := xml.Unmarshal(resp.Body, &doc); err != nil {
@@ -258,6 +265,7 @@ func (a *AWSRSS) Fetch(ctx context.Context, svc config.ServiceConfig) (*model.Po
 		OverallStatus:     overall,
 		StatusDescription: desc,
 		HTTPStatus:        200,
+		UsedRelayFallback: usedFallback,
 		Components:        components,
 		Incidents:         incidents,
 	}, nil

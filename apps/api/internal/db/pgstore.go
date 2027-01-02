@@ -210,18 +210,19 @@ func (s *PGStore) RecordPollSuccess(ctx context.Context, slug string, res *model
 			active_incident_count = $5,
 			last_checked_at = $4,
 			last_ok_at = $4,
+			last_relay_fallback_at = CASE WHEN $6 THEN $4 ELSE last_relay_fallback_at END,
 			consecutive_failures = 0,
 			last_error = ''
 		WHERE slug = $1`,
-		slug, res.OverallStatus, res.StatusDescription, ts, activeCount,
+		slug, res.OverallStatus, res.StatusDescription, ts, activeCount, res.UsedRelayFallback,
 	); err != nil {
 		return nil, err
 	}
 
 	if _, err := tx.Exec(ctx, `
-		INSERT INTO poll_runs (service_slug, started_at, duration_ms, http_status, status)
-		VALUES ($1,$2,$3,$4,'ok')`,
-		slug, ts, durationMS, res.HTTPStatus,
+		INSERT INTO poll_runs (service_slug, started_at, duration_ms, http_status, status, used_fallback)
+		VALUES ($1,$2,$3,$4,'ok',$5)`,
+		slug, ts, durationMS, res.HTTPStatus, res.UsedRelayFallback,
 	); err != nil {
 		return nil, err
 	}
@@ -334,17 +335,21 @@ func (s *PGStore) GetLiveStatus(ctx context.Context) (*model.LiveStatusSnapshot,
 		ActiveIncidents: make([]model.LiveIncidentBrief, 0),
 	}
 	rows, err := s.pool.Query(ctx, `
-		SELECT slug, overall_status, active_incident_count, last_checked_at
+		SELECT slug, overall_status, active_incident_count, last_checked_at, consecutive_failures, last_relay_fallback_at
 		FROM services WHERE enabled = TRUE ORDER BY category, slug`)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
+	now := snap.GeneratedAt
 	for rows.Next() {
 		var it model.LiveServiceItem
-		if err := rows.Scan(&it.Slug, &it.OverallStatus, &it.ActiveIncidentCount, &it.LastCheckedAt); err != nil {
+		var fails int
+		var lastFB *time.Time
+		if err := rows.Scan(&it.Slug, &it.OverallStatus, &it.ActiveIncidentCount, &it.LastCheckedAt, &fails, &lastFB); err != nil {
 			return nil, err
 		}
+		it.ProbeJitter = model.ComputeProbeJitter(it.OverallStatus, fails, lastFB, now)
 		snap.TotalServices++
 		switch it.OverallStatus {
 		case model.StatusOperational:
@@ -384,7 +389,7 @@ func (s *PGStore) GetLiveStatus(ctx context.Context) (*model.LiveStatusSnapshot,
 func (s *PGStore) ListServices(ctx context.Context, category, status string) ([]model.ServiceSummary, error) {
 	rows, err := s.pool.Query(ctx, `
 		SELECT slug, name, category, official_url, overall_status, status_description, active_incident_count,
-		       last_checked_at, last_ok_at, last_changed_at, consecutive_failures
+		       last_checked_at, last_ok_at, last_changed_at, last_relay_fallback_at, consecutive_failures
 		FROM services
 		WHERE enabled = TRUE
 		  AND ($1 = '' OR category = $1)
@@ -404,10 +409,11 @@ func (s *PGStore) ListServices(ctx context.Context, category, status string) ([]
 		if err := rows.Scan(
 			&svc.Slug, &svc.Name, &svc.Category, &svc.OfficialURL, &svc.OverallStatus,
 			&svc.StatusDescription, &svc.ActiveIncidentCount, &svc.LastCheckedAt,
-			&svc.LastOKAt, &svc.LastChangedAt, &svc.ConsecutiveFailures,
+			&svc.LastOKAt, &svc.LastChangedAt, &svc.LastRelayFallbackAt, &svc.ConsecutiveFailures,
 		); err != nil {
 			return nil, err
 		}
+		svc.ProbeJitter = model.ComputeProbeJitter(svc.OverallStatus, svc.ConsecutiveFailures, svc.LastRelayFallbackAt, now)
 		list = append(list, svc)
 	}
 	if err := rows.Err(); err != nil {
@@ -415,19 +421,46 @@ func (s *PGStore) ListServices(ctx context.Context, category, status string) ([]
 	}
 
 	compCounts := s.componentCountsByService(ctx)
+	incsByService, _ := s.listAllRecentIncidents(ctx, 96)
 	for i := range list {
-		incs, _ := s.listServiceIncidents(ctx, list[i].Slug, 95, 200)
+		incs := incsByService[list[i].Slug]
 		tc := compCounts[list[i].Slug]
-		u30, c30, _, _ := computeWindowStats(incs, tc, 30, now)
-		u90, c90, _, mttr90 := computeWindowStats(incs, tc, 90, now)
+		u30, c30, u90, c90, mttr90, recent30 := computeSummaryWindows(incs, tc, now)
 		list[i].Uptime30d = u30
 		list[i].Uptime90d = u90
 		list[i].Incidents30d = c30
 		list[i].Incidents90d = c90
 		list[i].MTTRMinutes90d = mttr90
-		list[i].RecentDays30 = computeDailyRollupsFromIncidents(incs, tc, 30, now)
+		list[i].RecentDays30 = recent30
 	}
 	return list, nil
+}
+
+func (s *PGStore) listAllRecentIncidents(ctx context.Context, days int) (map[string][]model.Incident, error) {
+	rows, err := s.pool.Query(ctx, `
+		SELECT i.id, i.service_slug, s.name, s.category, i.external_id, i.title, i.impact, i.status,
+		       i.started_at, i.resolved_at, i.duration_minutes, i.affected_components, i.official_url,
+		       i.summary, i.is_indexable, i.first_seen_at, i.updated_at
+		FROM incidents i JOIN services s ON s.slug = i.service_slug
+		WHERE s.enabled = TRUE
+		  AND i.impact <> 'maintenance'
+		  AND i.started_at >= NOW() - make_interval(days => $1::int)
+		ORDER BY i.service_slug, i.started_at DESC`,
+		days,
+	)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	all, err := scanIncidents(rows)
+	if err != nil {
+		return nil, err
+	}
+	grouped := make(map[string][]model.Incident)
+	for _, inc := range all {
+		grouped[inc.ServiceSlug] = append(grouped[inc.ServiceSlug], inc)
+	}
+	return grouped, nil
 }
 
 func (s *PGStore) componentCountsByService(ctx context.Context) map[string]int {
@@ -476,13 +509,13 @@ func (s *PGStore) GetServiceDetail(ctx context.Context, slug string, days, incid
 	var svc model.ServiceSummary
 	err := s.pool.QueryRow(ctx, `
 		SELECT slug, name, category, official_url, overall_status, status_description, active_incident_count,
-		       last_checked_at, last_ok_at, last_changed_at, consecutive_failures
+		       last_checked_at, last_ok_at, last_changed_at, last_relay_fallback_at, consecutive_failures
 		FROM services WHERE slug = $1 AND enabled = TRUE`,
 		slug,
 	).Scan(
 		&svc.Slug, &svc.Name, &svc.Category, &svc.OfficialURL, &svc.OverallStatus,
 		&svc.StatusDescription, &svc.ActiveIncidentCount, &svc.LastCheckedAt,
-		&svc.LastOKAt, &svc.LastChangedAt, &svc.ConsecutiveFailures,
+		&svc.LastOKAt, &svc.LastChangedAt, &svc.LastRelayFallbackAt, &svc.ConsecutiveFailures,
 	)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, ErrNotFound
@@ -515,6 +548,7 @@ func (s *PGStore) GetServiceDetail(ctx context.Context, slug string, days, incid
 	})
 
 	now := time.Now().UTC()
+	svc.ProbeJitter = model.ComputeProbeJitter(svc.OverallStatus, svc.ConsecutiveFailures, svc.LastRelayFallbackAt, now)
 	incs, err := s.listServiceIncidents(ctx, slug, 365, 200)
 	if err != nil {
 		return nil, err
@@ -615,21 +649,44 @@ func (s *PGStore) GetRankings(ctx context.Context, days int, category string) ([
 	if days != 30 && days != 90 && days != 365 {
 		days = 90
 	}
-	svcs, err := s.ListServices(ctx, category, "")
+	svcRows, err := s.pool.Query(ctx, `
+		SELECT slug, name, category, overall_status
+		FROM services
+		WHERE enabled = TRUE AND ($1 = '' OR category = $1)
+		ORDER BY category, slug`,
+		category,
+	)
 	if err != nil {
 		return nil, err
 	}
+	defer svcRows.Close()
+
+	type briefSvc struct {
+		slug, name, category, status string
+	}
+	var svcs []briefSvc
+	for svcRows.Next() {
+		var b briefSvc
+		if err := svcRows.Scan(&b.slug, &b.name, &b.category, &b.status); err != nil {
+			return nil, err
+		}
+		svcs = append(svcs, b)
+	}
+	if err := svcRows.Err(); err != nil {
+		return nil, err
+	}
+
 	now := time.Now().UTC()
-	rows := make([]model.RankingRow, 0, len(svcs))
 	compCounts := s.componentCountsByService(ctx)
+	incsByService, _ := s.listAllRecentIncidents(ctx, days+2)
+	rows := make([]model.RankingRow, 0, len(svcs))
 	for _, svc := range svcs {
-		incs, _ := s.listServiceIncidents(ctx, svc.Slug, days+1, 300)
-		up, cnt, down, mttr := computeWindowStats(incs, compCounts[svc.Slug], days, now)
+		up, cnt, down, mttr := computeWindowStats(incsByService[svc.slug], compCounts[svc.slug], days, now)
 		rows = append(rows, model.RankingRow{
-			ServiceSlug:     svc.Slug,
-			ServiceName:     svc.Name,
-			Category:        svc.Category,
-			OverallStatus:   svc.OverallStatus,
+			ServiceSlug:     svc.slug,
+			ServiceName:     svc.name,
+			Category:        svc.category,
+			OverallStatus:   svc.status,
 			UptimePct:       up,
 			IncidentCount:   cnt,
 			DowntimeMinutes: down,

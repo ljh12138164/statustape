@@ -29,6 +29,10 @@ type Server struct {
 	liveMu       sync.Mutex
 	liveCache    *model.LiveStatusSnapshot
 	liveCacheExp time.Time
+
+	servicesMu       sync.Mutex
+	servicesCache    []model.ServiceSummary
+	servicesCacheExp time.Time
 }
 
 func New(cfg *config.Config, store db.Store, logger *slog.Logger) *Server {
@@ -72,6 +76,7 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("GET /api/v1/incidents", s.handleIncidents)
 	s.mux.HandleFunc("GET /api/v1/incidents/{id}", s.handleIncidentDetail)
 	s.mux.HandleFunc("GET /api/v1/rankings", s.handleRankings)
+	s.mux.HandleFunc("GET /badge/{slug}", s.handleBadgeSVG)
 	s.mux.HandleFunc("GET /internal/diagnostics", s.handleDiagnostics)
 
 	// RSS 2.0 & Atom 1.0 feeds
@@ -141,13 +146,44 @@ func (s *Server) handleLiveStatus(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, snap)
 }
 
+func (s *Server) getServicesCached(ctx context.Context) ([]model.ServiceSummary, error) {
+	now := time.Now()
+	s.servicesMu.Lock()
+	if s.servicesCache != nil && now.Before(s.servicesCacheExp) {
+		cached := s.servicesCache
+		s.servicesMu.Unlock()
+		return cached, nil
+	}
+	s.servicesMu.Unlock()
+
+	list, err := s.store.ListServices(ctx, "", "")
+	if err != nil {
+		return nil, err
+	}
+	s.servicesMu.Lock()
+	s.servicesCache = list
+	s.servicesCacheExp = time.Now().Add(30 * time.Second)
+	s.servicesMu.Unlock()
+	return list, nil
+}
+
 func (s *Server) handleServices(w http.ResponseWriter, r *http.Request) {
 	cat := strings.TrimSpace(r.URL.Query().Get("category"))
 	st := strings.TrimSpace(r.URL.Query().Get("status"))
-	list, err := s.store.ListServices(r.Context(), cat, st)
+	all, err := s.getServicesCached(r.Context())
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
 		return
+	}
+	list := make([]model.ServiceSummary, 0, len(all))
+	for _, svc := range all {
+		if cat != "" && svc.Category != cat {
+			continue
+		}
+		if st != "" && svc.OverallStatus != st {
+			continue
+		}
+		list = append(list, svc)
 	}
 	w.Header().Set("Cache-Control", "public, max-age=30")
 	writeJSON(w, http.StatusOK, map[string]any{

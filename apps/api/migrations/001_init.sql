@@ -86,3 +86,6 @@ CREATE TABLE IF NOT EXISTS poll_runs (
 );
 
 CREATE INDEX IF NOT EXISTS idx_poll_runs_started ON poll_runs (started_at DESC);
+
+ALTER TABLE services ADD COLUMN IF NOT EXISTS last_relay_fallback_at TIMESTAMPTZ;
+ALTER TABLE poll_runs ADD COLUMN IF NOT EXISTS used_fallback BOOLEAN NOT NULL DEFAULT FALSE;

@@ -249,7 +249,9 @@ type ServiceSummary struct {
 	LastCheckedAt       *time.Time    `json:"last_checked_at,omitempty"`
 	LastOKAt            *time.Time    `json:"last_ok_at,omitempty"`
 	LastChangedAt       *time.Time    `json:"last_changed_at,omitempty"`
+	LastRelayFallbackAt *time.Time    `json:"last_relay_fallback_at,omitempty"`
 	ConsecutiveFailures int           `json:"consecutive_failures,omitempty"`
+	ProbeJitter         bool          `json:"probe_jitter,omitempty"`
 	Uptime30d           float64       `json:"uptime_30d"`
 	Uptime90d           float64       `json:"uptime_90d"`
 	Incidents30d        int           `json:"incidents_30d"`
@@ -270,6 +272,7 @@ type LiveServiceItem struct {
 	OverallStatus       string     `json:"overall_status"`
 	ActiveIncidentCount int        `json:"active_incident_count"`
 	LastCheckedAt       *time.Time `json:"last_checked_at,omitempty"`
+	ProbeJitter         bool       `json:"probe_jitter,omitempty"`
 }
 
 type LiveIncidentBrief struct {
@@ -311,6 +314,7 @@ type PollRun struct {
 	DurationMS   int       `json:"duration_ms"`
 	HTTPStatus   int       `json:"http_status"`
 	Status       string    `json:"status"`
+	UsedFallback bool      `json:"used_fallback,omitempty"`
 	ErrorMessage string    `json:"error_message,omitempty"`
 }
 
@@ -318,6 +322,22 @@ type PollResult struct {
 	OverallStatus     string
 	StatusDescription string
 	HTTPStatus        int
+	UsedRelayFallback bool
 	Components        []Component
 	Incidents         []Incident
+}
+
+// ComputeProbeJitter reports transient edge-probe issues (retry/relay fallback)
+// while the official status still reports operational, never claiming an official outage.
+func ComputeProbeJitter(overallStatus string, consecutiveFailures int, lastRelayFallbackAt *time.Time, now time.Time) bool {
+	if overallStatus != StatusOperational {
+		return false
+	}
+	if consecutiveFailures >= 1 {
+		return true
+	}
+	if lastRelayFallbackAt != nil && now.Sub(*lastRelayFallbackAt) <= 15*time.Minute {
+		return true
+	}
+	return false
 }

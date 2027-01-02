@@ -322,6 +322,7 @@ func (x *XAIStatus) Fetch(ctx context.Context, svc config.ServiceConfig) (*model
 		OverallStatus:     overall,
 		StatusDescription: desc,
 		HTTPStatus:        resp.StatusCode,
+		UsedRelayFallback: resp.ViaRelay == "cf_worker_fallback",
 		Components:        components,
 		Incidents:         incidents,
 	}, nil

@@ -289,3 +289,63 @@ func computeWindowStats(incidents []model.Incident, totalComponents, days int, n
 	}
 	return uptimePct, incCount, downMins, mttrMins
 }
+
+// computeSummaryWindows calculates 90d rollups once and derives both 30d and 90d
+// summary stats plus the trailing 30-day heatmap slice without redundant scans.
+func computeSummaryWindows(incidents []model.Incident, totalComponents int, now time.Time) (u30 float64, c30 int, u90 float64, c90 int, mttr90 int, recent30 []model.DailyRollup) {
+	rollups90 := computeDailyRollupsFromIncidents(incidents, totalComponents, 90, now)
+	var sum90, sum30 float64
+	start30 := len(rollups90) - 30
+	if start30 < 0 {
+		start30 = 0
+	}
+	for i, r := range rollups90 {
+		sum90 += r.UptimePct
+		if i >= start30 {
+			sum30 += r.UptimePct
+		}
+	}
+	if len(rollups90) > 0 {
+		u90 = math.Round((sum90/float64(len(rollups90)))*1000) / 1000
+	} else {
+		u90 = 100.0
+	}
+	recent30 = make([]model.DailyRollup, len(rollups90)-start30)
+	copy(recent30, rollups90[start30:])
+	if len(recent30) > 0 {
+		u30 = math.Round((sum30/float64(len(recent30)))*1000) / 1000
+	} else {
+		u30 = 100.0
+	}
+
+	nowUTC := now.UTC()
+	cut30 := nowUTC.AddDate(0, 0, -30)
+	cut90 := nowUTC.AddDate(0, 0, -90)
+	var resolved90 []int
+	for _, inc := range incidents {
+		t := inc.StartedAt.UTC()
+		if t.Before(cut90) || t.After(nowUTC) {
+			continue
+		}
+		if inc.Impact == model.ImpactMaintenance || inc.Impact == model.ImpactNone {
+			continue
+		}
+		c90++
+		if !t.Before(cut30) {
+			c30++
+		}
+		if inc.ResolvedAt != nil && inc.DurationMinutes > 0 {
+			resolved90 = append(resolved90, inc.DurationMinutes)
+		}
+	}
+	if len(resolved90) > 0 {
+		sort.Ints(resolved90)
+		mid := len(resolved90) / 2
+		if len(resolved90)%2 == 0 {
+			mttr90 = (resolved90[mid-1] + resolved90[mid]) / 2
+		} else {
+			mttr90 = resolved90[mid]
+		}
+	}
+	return u30, c30, u90, c90, mttr90, recent30
+}

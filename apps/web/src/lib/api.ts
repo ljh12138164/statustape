@@ -55,6 +55,8 @@ export interface ServiceSummaryDTO {
   last_checked_at?: string;
   last_ok_at?: string;
   last_changed_at?: string;
+  last_relay_fallback_at?: string;
+  probe_jitter?: boolean;
   uptime_30d: number;
   uptime_90d: number;
   incidents_30d: number;
@@ -81,6 +83,7 @@ export interface LiveStatusSnapshotDTO {
     overall_status: string;
     active_incident_count: number;
     last_checked_at?: string;
+    probe_jitter?: boolean;
   }>;
   active_incidents: Array<{
     id: number;

@@ -40,6 +40,7 @@ export function LiveOverviewWorkspace({ locale, initialServices, initialIncident
             overall_status: live.overall_status,
             active_incident_count: live.active_incident_count,
             last_checked_at: live.last_checked_at || svc.last_checked_at,
+            probe_jitter: live.probe_jitter,
           };
         }),
       );
@@ -99,6 +100,22 @@ export function LiveOverviewWorkspace({ locale, initialServices, initialIncident
     >
       <span className="st-svc-name">
         <span>{svc.name}</span>
+        {svc.probe_jitter && (
+          <span
+            title={locale === "zh" ? "边缘探测出现波动（非官方确认故障）" : "Edge probe jitter (unconfirmed by official status)"}
+            style={{
+              marginLeft: 6,
+              padding: "1px 5px",
+              borderRadius: 4,
+              fontSize: 10.5,
+              fontWeight: 600,
+              background: "rgba(217, 119, 6, 0.14)",
+              color: "#d97706",
+            }}
+          >
+            {locale === "zh" ? "探测波动" : "Jitter"}
+          </span>
+        )}
       </span>
       <UptimeHeatmap days={svc.recent_days_30 || []} mini />
       <span className="st-svc-pct">{svc.uptime_90d.toFixed(2)}%</span>

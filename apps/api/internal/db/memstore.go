@@ -22,6 +22,7 @@ type memService struct {
 	lastCheckedAt       *time.Time
 	lastOKAt            *time.Time
 	lastChangedAt       *time.Time
+	lastRelayFallbackAt *time.Time
 	consecutiveFailures int
 	lastError           string
 }
@@ -86,6 +87,9 @@ func (m *MemStore) RecordPollSuccess(_ context.Context, slug string, res *model.
 	svc.statusDescription = res.StatusDescription
 	svc.lastCheckedAt = &ts
 	svc.lastOKAt = &ts
+	if res.UsedRelayFallback {
+		svc.lastRelayFallbackAt = &ts
+	}
 	svc.consecutiveFailures = 0
 	svc.lastError = ""
 
@@ -153,11 +157,12 @@ func (m *MemStore) RecordPollSuccess(_ context.Context, slug string, res *model.
 	svc.activeIncidentCount = activeCount
 
 	m.appendRunLocked(model.PollRun{
-		ServiceSlug: slug,
-		StartedAt:   ts,
-		DurationMS:  durationMS,
-		HTTPStatus:  res.HTTPStatus,
-		Status:      "ok",
+		ServiceSlug:  slug,
+		StartedAt:    ts,
+		DurationMS:   durationMS,
+		HTTPStatus:   res.HTTPStatus,
+		Status:       "ok",
+		UsedFallback: res.UsedRelayFallback,
 	})
 	return newIndexable, nil
 }
@@ -257,6 +262,7 @@ func (m *MemStore) GetLiveStatus(_ context.Context) (*model.LiveStatusSnapshot, 
 			OverallStatus:       svc.overallStatus,
 			ActiveIncidentCount: svc.activeIncidentCount,
 			LastCheckedAt:       svc.lastCheckedAt,
+			ProbeJitter:         model.ComputeProbeJitter(svc.overallStatus, svc.consecutiveFailures, svc.lastRelayFallbackAt, snap.GeneratedAt),
 		})
 	}
 	for _, inc := range m.incidents {
@@ -301,9 +307,7 @@ func (m *MemStore) ListServices(_ context.Context, category, status string) ([]m
 		}
 		incs := m.incidentsForServiceLocked(slug)
 		totalComps := len(m.components[slug])
-		u30, c30, _, _ := computeWindowStats(incs, totalComps, 30, now)
-		u90, c90, _, mttr90 := computeWindowStats(incs, totalComps, 90, now)
-		days30 := computeDailyRollupsFromIncidents(incs, totalComps, 30, now)
+		u30, c30, u90, c90, mttr90, days30 := computeSummaryWindows(incs, totalComps, now)
 		out = append(out, model.ServiceSummary{
 			Slug:                slug,
 			Name:                svc.cfg.Name,
@@ -315,7 +319,9 @@ func (m *MemStore) ListServices(_ context.Context, category, status string) ([]m
 			LastCheckedAt:       svc.lastCheckedAt,
 			LastOKAt:            svc.lastOKAt,
 			LastChangedAt:       svc.lastChangedAt,
+			LastRelayFallbackAt: svc.lastRelayFallbackAt,
 			ConsecutiveFailures: svc.consecutiveFailures,
+			ProbeJitter:         model.ComputeProbeJitter(svc.overallStatus, svc.consecutiveFailures, svc.lastRelayFallbackAt, now),
 			Uptime30d:           u30,
 			Uptime90d:           u90,
 			Incidents30d:        c30,
@@ -390,7 +396,9 @@ func (m *MemStore) GetServiceDetail(_ context.Context, slug string, days, incide
 			LastCheckedAt:       svc.lastCheckedAt,
 			LastOKAt:            svc.lastOKAt,
 			LastChangedAt:       svc.lastChangedAt,
+			LastRelayFallbackAt: svc.lastRelayFallbackAt,
 			ConsecutiveFailures: svc.consecutiveFailures,
+			ProbeJitter:         model.ComputeProbeJitter(svc.overallStatus, svc.consecutiveFailures, svc.lastRelayFallbackAt, now),
 			Uptime30d:           u30,
 			Uptime90d:           u90,
 			Incidents30d:        c30,

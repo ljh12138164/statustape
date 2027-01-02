@@ -210,6 +210,7 @@ func (g *GCPIncidents) Fetch(ctx context.Context, svc config.ServiceConfig) (*mo
 		OverallStatus:     overall,
 		StatusDescription: desc,
 		HTTPStatus:        resp.StatusCode,
+		UsedRelayFallback: resp.ViaRelay == "cf_worker_fallback",
 		Components:        components,
 		Incidents:         incidents,
 	}, nil

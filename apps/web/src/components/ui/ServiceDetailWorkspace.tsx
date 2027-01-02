@@ -21,6 +21,9 @@ export function ServiceDetailWorkspace({ locale, meta, initialDetail }: Props) {
   const [detail, setDetail] = useState<ServiceDetailDTO>(initialDetail);
   const [showAllComponents, setShowAllComponents] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [badgeMetric, setBadgeMetric] = useState<"status" | "uptime30d" | "uptime90d">("status");
+  const [integTab, setIntegTab] = useState<"json" | "feishu" | "wecom" | "discord">("feishu");
+  const [copiedKey, setCopiedKey] = useState<string>("");
 
   useEffect(() => {
     let active = true;
@@ -57,13 +60,52 @@ export function ServiceDetailWorkspace({ locale, meta, initialDetail }: Props) {
     }
   };
 
+  const copyText = async (key: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedKey(key);
+      setTimeout(() => setCopiedKey((prev) => (prev === key ? "" : prev)), 1800);
+    } catch {
+      // ignore
+    }
+  };
+
+  const isZh = locale === "zh";
+  const badgeQuery = badgeMetric === "status" ? "" : `?metric=${badgeMetric}`;
+  const badgeUrl = `https://status.ljhboard.cn/badge/${meta.slug}.svg${badgeQuery}`;
+  const pageUrl = `https://status.ljhboard.cn/status/${meta.slug}/`;
+  const badgeMarkdown = `[![${meta.name} Status](${badgeUrl})](${pageUrl})`;
+  const badgeHtml = `<a href="${pageUrl}"><img src="${badgeUrl}" alt="${meta.name} Status" /></a>`;
+  const integrationSnippets: Record<"json" | "feishu" | "wecom" | "discord", string> = {
+    json: `curl -fsSL "https://status.ljhboard.cn/api/v1/services/${meta.slug}" | jq '.service | {status: .overall_status, uptime_30d, probe_jitter}'`,
+    feishu: `# Cron / CI 轮询：异常时推送飞书机器人 Webhook（免登录）\nSTATUS=$(curl -fsSL "https://status.ljhboard.cn/api/v1/services/${meta.slug}" | jq -r '.service.overall_status')\nif [ "$STATUS" != "operational" ]; then\n  curl -X POST "$FEISHU_WEBHOOK_URL" -H "Content-Type: application/json" \\\n    -d "{\\"msg_type\\":\\"text\\",\\"content\\":{\\"text\\":\\"[StatusTape] ${meta.name} 状态异常：$STATUS\\n详情：${pageUrl}\\"}}"\nfi`,
+    wecom: `# Cron / CI 轮询：异常时推送企业微信群机器人（免登录）\nSTATUS=$(curl -fsSL "https://status.ljhboard.cn/api/v1/services/${meta.slug}" | jq -r '.service.overall_status')\nif [ "$STATUS" != "operational" ]; then\n  curl -X POST "$WECOM_WEBHOOK_URL" -H "Content-Type: application/json" \\\n    -d "{\\"msgtype\\":\\"markdown\\",\\"markdown\\":{\\"content\\":\\"**[StatusTape] ${meta.name} 状态异常**：$STATUS\\n> [查看时间线](${pageUrl})\\"}}"\nfi`,
+    discord: `# Cron / n8n / GitHub Actions：异常时推送 Discord Webhook\nSTATUS=$(curl -fsSL "https://status.ljhboard.cn/api/v1/services/${meta.slug}" | jq -r '.service.overall_status')\nif [ "$STATUS" != "operational" ]; then\n  curl -X POST "$DISCORD_WEBHOOK_URL" -H "Content-Type: application/json" \\\n    -d "{\\"content\\":\\"[StatusTape] **${meta.name}** status: \`$STATUS\` — ${pageUrl}\\"}"\nfi`,
+  };
+
   const isAI = meta.category === "ai";
 
   return (
     <div>
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 14 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10 }}>
           <StatusBadge status={detail.service.overall_status} locale={locale} />
+          {detail.service.probe_jitter && (
+            <span
+              title={isZh ? "直连探测最近触发了重试或中转兜底，不代表官方已确认故障" : "Direct probe recently retried or fell back to relay; not an officially confirmed outage"}
+              style={{
+                padding: "2px 8px",
+                borderRadius: 999,
+                fontSize: 12,
+                fontWeight: 600,
+                background: "rgba(217, 119, 6, 0.14)",
+                color: "#d97706",
+                border: "1px solid rgba(217, 119, 6, 0.35)",
+              }}
+            >
+              {isZh ? "边缘探测出现波动（非官方确认故障）" : "Edge probe jitter (unconfirmed)"}
+            </span>
+          )}
           <span style={{ fontSize: 13, color: "var(--text-muted)" }}>{detail.service.status_description}</span>
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
@@ -194,6 +236,73 @@ export function ServiceDetailWorkspace({ locale, meta, initialDetail }: Props) {
             </div>
           ))
         )}
+      </section>
+
+      <section className="st-card">
+        <h2 className="st-section-title">{isZh ? "实时状态徽章与免登录接入" : "Live SVG Badges & Zero-Login Integrations"}</h2>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 10 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <img src={`/badge/${meta.slug}.svg${badgeQuery}`} alt={`${meta.name} status badge`} height={20} />
+            {(["status", "uptime30d", "uptime90d"] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                className="st-btn"
+                style={badgeMetric === m ? { borderColor: "var(--accent)", fontWeight: 600 } : undefined}
+                onClick={() => setBadgeMetric(m)}
+              >
+                {m === "status" ? (isZh ? "实时状态" : "Status") : m === "uptime30d" ? "30d SLA" : "90d SLA"}
+              </button>
+            ))}
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+            <button type="button" className="st-btn" onClick={() => copyText("md", badgeMarkdown)}>
+              {copiedKey === "md" ? <Check size={13} /> : <Copy size={13} />}
+              <span>Markdown</span>
+            </button>
+            <button type="button" className="st-btn" onClick={() => copyText("html", badgeHtml)}>
+              {copiedKey === "html" ? <Check size={13} /> : <Copy size={13} />}
+              <span>HTML</span>
+            </button>
+            <button type="button" className="st-btn" onClick={() => copyText("svg", badgeUrl)}>
+              {copiedKey === "svg" ? <Check size={13} /> : <Copy size={13} />}
+              <span>SVG URL</span>
+            </button>
+          </div>
+        </div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 8 }}>
+          {(
+            [
+              ["feishu", isZh ? "飞书 Webhook" : "Feishu"],
+              ["wecom", isZh ? "企业微信" : "WeCom"],
+              ["discord", "Discord"],
+              ["json", "JSON API"],
+            ] as const
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              className="st-btn"
+              style={integTab === key ? { borderColor: "var(--accent)", fontWeight: 600 } : undefined}
+              onClick={() => setIntegTab(key)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="st-code-box" style={{ alignItems: "flex-start" }}>
+          <pre style={{ margin: 0, whiteSpace: "pre-wrap", wordBreak: "break-all", fontSize: 12, flex: 1 }}>
+            <code>{integrationSnippets[integTab]}</code>
+          </pre>
+          <button
+            type="button"
+            className="st-btn"
+            onClick={() => copyText("integ", integrationSnippets[integTab])}
+          >
+            {copiedKey === "integ" ? <Check size={13} /> : <Copy size={13} />}
+            <span>{copiedKey === "integ" ? t.detail.copiedBtn : t.detail.copyBtn}</span>
+          </button>
+        </div>
       </section>
 
       <section className="st-card">
