@@ -47,7 +47,14 @@ export function IncidentDetailView({ locale, initialIncident = null }: Props) {
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <ImpactBadge impact={incident.impact} locale={locale} />
             {incident.official_url && (
-              <a className="st-btn" href={incident.official_url} target="_blank" rel="noopener noreferrer">
+              <a
+                className="st-btn"
+                href={incident.official_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-umami-event="outbound_official"
+                data-umami-event-service={incident.service_slug}
+              >
                 <span>{t.detail.officialPage}</span>
                 <ExternalLink size={13} />
               </a>

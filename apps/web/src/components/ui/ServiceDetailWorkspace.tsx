@@ -125,6 +125,8 @@ export function ServiceDetailWorkspace({ locale, meta, initialDetail }: Props) {
             href={getOfficialFeedUrl(meta.slug)}
             target="_blank"
             rel="noopener noreferrer"
+            data-umami-event="outbound_official"
+            data-umami-event-service={meta.slug}
           >
             <Rss size={13} />
             <span>RSS ({t.detail.officialPage})</span>
@@ -135,6 +137,8 @@ export function ServiceDetailWorkspace({ locale, meta, initialDetail }: Props) {
             href={meta.officialUrl}
             target="_blank"
             rel="noopener noreferrer"
+            data-umami-event="outbound_official"
+            data-umami-event-service={meta.slug}
           >
             <span>{t.detail.officialPage}</span>
             <ExternalLink size={13} />
@@ -354,16 +358,32 @@ export function ServiceDetailWorkspace({ locale, meta, initialDetail }: Props) {
           <span style={{ fontSize: 13, color: "var(--text-muted)" }}>
             {isAI ? t.detail.ecosystemAiDesc : t.detail.ecosystemCloudDesc}
           </span>
-          <a
-            className="st-btn"
-            href={isAI ? "https://price.ljhboard.cn" : "https://cloud.ljhboard.cn"}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-umami-event="crosslink_click"
-          >
-            <span>{isAI ? t.detail.visitPriceTape : t.detail.visitCloudTape}</span>
-            <ExternalLink size={13} />
-          </a>
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
+            <a
+              className="st-btn"
+              href={isAI ? "https://free.ljhboard.cn/ai-models/" : "https://free.ljhboard.cn/"}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-umami-event="crosslink_click"
+              data-umami-event-target="free"
+              data-umami-event-service={meta.slug}
+            >
+              <span>FreeTape</span>
+              <ExternalLink size={13} />
+            </a>
+            <a
+              className="st-btn"
+              href={isAI ? "https://price.ljhboard.cn" : "https://cloud.ljhboard.cn"}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-umami-event="crosslink_click"
+              data-umami-event-target={isAI ? "price" : "cloud"}
+              data-umami-event-service={meta.slug}
+            >
+              <span>{isAI ? t.detail.visitPriceTape : t.detail.visitCloudTape}</span>
+              <ExternalLink size={13} />
+            </a>
+          </div>
         </div>
       </section>
     </div>
