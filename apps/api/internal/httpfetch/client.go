@@ -77,24 +77,38 @@ func NewWithHTTPClient(hc *http.Client, relay RelayConfig) *Client {
 	}
 }
 
-func (c *Client) Get(ctx context.Context, rawURL, relayMode string) (*Response, error) {
-	targetURL := rawURL
-	via := "direct"
-	secret := ""
+func (c *Client) relayTarget(rawURL string) (string, string) {
+	sep := "?"
+	if strings.Contains(c.relay.CFRelayURL, "?") {
+		sep = "&"
+	}
+	return c.relay.CFRelayURL + sep + "target=" + url.QueryEscape(rawURL), c.relay.CFRelaySecret
+}
 
+func (c *Client) Get(ctx context.Context, rawURL, relayMode string) (*Response, error) {
 	if strings.EqualFold(strings.TrimSpace(relayMode), "cf_worker") && c.relay.CFRelayURL != "" {
-		sep := "?"
-		if strings.Contains(c.relay.CFRelayURL, "?") {
-			sep = "&"
-		}
-		targetURL = c.relay.CFRelayURL + sep + "target=" + url.QueryEscape(rawURL)
-		secret = c.relay.CFRelaySecret
-		via = "cf_worker"
+		targetURL, secret := c.relayTarget(rawURL)
+		return c.doGet(ctx, targetURL, rawURL, "cf_worker", secret, 2)
 	}
 
+	resp, err := c.doGet(ctx, rawURL, rawURL, "direct", "", 2)
+	if err == nil {
+		return resp, nil
+	}
+	// Fall back to Cloudflare relay once on direct network/timeout failure when configured.
+	if c.relay.CFRelayURL != "" && ctx.Err() == nil {
+		targetURL, secret := c.relayTarget(rawURL)
+		if fbResp, fbErr := c.doGet(ctx, targetURL, rawURL, "cf_worker_fallback", secret, 1); fbErr == nil && fbResp.StatusCode >= 200 && fbResp.StatusCode < 400 {
+			return fbResp, nil
+		}
+	}
+	return nil, err
+}
+
+func (c *Client) doGet(ctx context.Context, targetURL, rawURL, via, secret string, maxAttempts int) (*Response, error) {
 	var resp *http.Response
 	var err error
-	for attempt := 1; attempt <= 2; attempt++ {
+	for attempt := 1; attempt <= maxAttempts; attempt++ {
 		req, reqErr := http.NewRequestWithContext(ctx, http.MethodGet, targetURL, nil)
 		if reqErr != nil {
 			return nil, fmt.Errorf("build request: %w", reqErr)
@@ -110,7 +124,7 @@ func (c *Client) Get(ctx context.Context, rawURL, relayMode string) (*Response, 
 		if err == nil {
 			break
 		}
-		if attempt == 2 || ctx.Err() != nil {
+		if attempt == maxAttempts || ctx.Err() != nil {
 			return nil, fmt.Errorf("http GET %s (%s): %w", rawURL, via, err)
 		}
 		if c.retryDelay > 0 {
